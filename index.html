@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Vida que Me Atravessa — Crônicas, pausas e palavras que ficam</title>
+
+  <!-- Google Fonts: Tipografia Editorial (Lora + Playfair Display + Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            papel: '#FDF6EE',           /* Laranja bem calminho quase creme (fundo principal) */
+            papelCard: '#FFFBF6',       /* Creme marfim suave (cartões e superfícies) */
+            papelSecundario: '#F9ECDD', /* Pêssego pastel bem leve (áreas secundárias) */
+            carvao: '#2C353D',          /* Texto principal escuro sereno */
+            cinzaSuave: '#5C6B77',      /* Texto secundário com boa legibilidade */
+            terracota: '#5B9BD5',       /* Azul clarinho sereno (destaque principal / botões) */
+            terracotaHover: '#4384BE',  /* Azul sereno um pouco mais intenso para hover */
+            azulSuaveBg: '#EBF4FB',     /* Fundo azul clarinho bem delicado para tags e realces */
+            bordaSuave: '#EADBC8',      /* Borda pêssego/creme suave */
+          },
+          fontFamily: {
+            serifada: ['"Lora"', 'Georgia', 'serif'],
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Estilos complementares para leitura literária e transições suaves */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: #FDF6EE;
+      color: #2C353D;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .texto-literario {
+      font-family: 'Lora', Georgia, serif;
+      line-height: 1.85;
+      font-size: 1.05rem;
+      color: #2C353D;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    @media (min-width: 640px) {
+      .texto-literario {
+        line-height: 1.9;
+        font-size: 1.125rem;
+      }
+    }
+
+    .texto-literario p {
+      margin-bottom: 1.5rem;
+    }
+
+    .texto-literario h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-top: 2.25rem;
+      margin-bottom: 1rem;
+      color: #2C353D;
+    }
+
+    .texto-literario blockquote {
+      border-left: 3px solid #7BAFD4;
+      padding-left: 1.25rem;
+      margin: 1.75rem 0;
+      font-style: italic;
+      color: #465562;
+      background-color: #EBF4FB;
+      padding-top: 0.9rem;
+      padding-bottom: 0.9rem;
+      padding-right: 1.1rem;
+      border-radius: 0 0.75rem 0.75rem 0;
+    }
+
+    /* Animação sutil de entrada */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Barra de rolagem discreta em creme e azul clarinho */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FDF6EE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C7DFEF;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7BAFD4;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracota selection:text-white">
+
+  <!-- Notificação Flutuante (Toast) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal de Confirmação Customizado (Substitui confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-papelCard border border-bordaSuave rounded-2xl max-w-md w-full p-6 shadow-xl fade-in">
+      <h3 id="confirm-title" class="font-display text-xl font-semibold text-carvao mb-2">Confirmar ação</h3>
+      <p id="confirm-message" class="text-sm text-cinzaSuave mb-6 leading-relaxed">Tem certeza que deseja continuar?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-cinzaSuave hover:bg-papelSecundario transition">
+          Cancelar
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-terracota text-white hover:bg-terracotaHover transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Editorial -->
+  <header class="border-b border-bordaSuave bg-papel/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+      <!-- Identidade do Blog -->
+      <div class="cursor-pointer group" onclick="navegarPara('publicacoes')">
+        <h1 class="font-display text-xl sm:text-3xl font-semibold tracking-tight text-carvao group-hover:text-terracota transition-colors">
+          A Vida que Me Atravessa
+        </h1>
+        <p class="font-serifada italic text-xs sm:text-sm text-cinzaSuave mt-0.5">
+          Crônicas, pausas e palavras que ficam
+        </p>
+      </div>
+
+      <!-- Navegação Principal por Abas -->
+      <nav aria-label="Navegação principal" class="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2 bg-papelSecundario p-1.5 rounded-2xl border border-bordaSuave w-full sm:w-auto">
+        <button
+          id="tab-btn-publicacoes"
+          onclick="navegarPara('publicacoes')"
+          class="justify-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 sm:gap-2 bg-azulSuaveBg text-terracota border border-[#C7DFEF] shadow-2xs"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span>Publicações</span>
+        </button>
+
+        <button
+          id="tab-btn-painel"
+          onclick="navegarPara('painel')"
+          class="justify-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 sm:gap-2 text-cinzaSuave hover:text-carvao"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+          </svg>
+          <span class="truncate">Criar Postagem</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: ABA DE PUBLICAÇÕES (LEITURA PÚBLICA)                         -->
+    <!-- ===================================================================== -->
+    <section id="view-publicacoes" class="fade-in">
+      <!-- Introdução poética e barra de busca/filtros -->
+      <div class="mb-10 pb-8 border-b border-bordaSuave">
+        <div class="max-w-2xl mb-6">
+          <span class="text-xs uppercase tracking-widest text-terracota font-semibold">Caderno Aberto</span>
+          <h2 class="font-display text-2xl sm:text-3xl text-carvao mt-1 leading-snug">
+            Pequenos inventários do que sentimos quando o mundo desacelera.
+          </h2>
+        </div>
+
+        <!-- Filtros e Busca -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <!-- Pills de Categorias -->
+          <div id="categorias-filtro" class="flex flex-wrap items-center gap-2">
+            <!-- Renderizado dinamicamente via JS -->
+          </div>
+
+          <!-- Campo de Busca -->
+          <div class="relative w-full md:w-72">
+            <svg class="w-4 h-4 text-cinzaSuave absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input
+              type="text"
+              id="input-busca"
+              oninput="filtrarPublicacoes()"
+              placeholder="Buscar nas palavras..."
+              class="w-full pl-10 pr-4 py-2 bg-papelCard border border-bordaSuave rounded-xl text-sm text-carvao placeholder:text-cinzaSuave/70 focus:outline-none focus:border-terracota transition"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade de Publicações -->
+      <div id="lista-publicacoes" class="grid grid-cols-1 md:grid-cols-2 gap-7">
+        <!-- Cards renderizados via JS -->
+      </div>
+
+      <!-- Estado Vazio de Busca ou Blog Ainda Sem Publicações -->
+      <div id="estado-vazio-publicacoes" class="hidden text-center py-20 px-6 bg-papelCard rounded-3xl border border-bordaSuave">
+        <div class="w-12 h-12 rounded-2xl bg-azulSuaveBg border border-[#C7DFEF] text-terracota flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+          </svg>
+        </div>
+        <p id="estado-vazio-titulo" class="font-display text-xl text-carvao mb-1.5">Nenhuma publicação por aqui ainda.</p>
+        <p id="estado-vazio-subtitulo" class="font-serifada italic text-sm text-cinzaSuave max-w-md mx-auto mb-6">
+          As páginas estão em branco, esperando os primeiros textos, fotografias ou vídeos que atravessarem seus dias.
+        </p>
+        <button
+          id="estado-vazio-btn-limpar"
+          onclick="limparFiltros()"
+          class="hidden px-5 py-2.5 rounded-xl bg-papelSecundario border border-bordaSuave text-sm text-terracota font-medium hover:border-terracota transition"
+        >
+          Limpar busca e ver todos os registros
+        </button>
+        <button
+          id="estado-vazio-btn-criar"
+          onclick="navegarPara('painel')"
+          class="px-5 py-2.5 rounded-xl bg-terracota text-white text-sm font-medium hover:bg-terracotaHover transition shadow-2xs"
+        >
+          Criar primeira publicação
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: LEITURA COMPLETA DE UM ARTIGO                                -->
+    <!-- ===================================================================== -->
+    <section id="view-artigo" class="hidden fade-in max-w-3xl mx-auto">
+      <button
+        onclick="navegarPara('publicacoes')"
+        class="inline-flex items-center gap-2 text-sm font-medium text-cinzaSuave hover:text-terracota mb-8 transition group"
+      >
+        <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </svg>
+        <span>Voltar para todas as publicações</span>
+      </button>
+
+      <article id="artigo-conteudo" class="bg-papelCard border border-bordaSuave rounded-3xl p-6 sm:p-12 shadow-xs">
+        <!-- Conteúdo do artigo injetado via JS -->
+      </article>
+
+      <!-- Seção de Reação & Compartilhamento -->
+      <div class="mt-8 bg-papelSecundario border border-bordaSuave rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="text-center sm:text-left">
+          <p class="font-serifada italic text-carvao text-base">Esse texto atravessou você de algum jeito?</p>
+          <p class="text-xs text-cinzaSuave mt-0.5">Deixe um aceno silencioso ou compartilhe com alguém querido.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+          <button
+            id="btn-curtir-artigo"
+            onclick="curtirArtigoAtual()"
+            class="justify-center px-3.5 sm:px-4 py-2.5 rounded-xl bg-papelCard border border-[#C7DFEF] hover:bg-azulSuaveBg text-xs sm:text-sm font-medium text-carvao flex items-center gap-2 transition shadow-2xs"
+          >
+            <span id="icone-coracao" class="text-terracota">♡</span>
+            <span>Tocou-me (<span id="contador-curtidas">0</span>)</span>
+          </button>
+          <button
+            onclick="copiarLinkArtigo()"
+            class="justify-center px-3.5 sm:px-4 py-2.5 rounded-xl bg-terracota text-white hover:bg-terracotaHover text-xs sm:text-sm font-medium flex items-center gap-2 transition"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>Compartilhar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Espaço de Notas dos Leitores -->
+      <div class="mt-8 bg-papelCard border border-bordaSuave rounded-2xl p-6 sm:p-8">
+        <h3 class="font-display text-xl text-carvao mb-1">Caderno de Margens</h3>
+        <p class="text-xs text-cinzaSuave mb-6">Deixe um pequeno bilhete ou reflexão sobre esta leitura.</p>
+
+        <form onsubmit="adicionarComentario(event)" class="space-y-4 mb-8">
+          <div>
+            <input
+              type="text"
+              id="comentario-autor"
+              required
+              placeholder="Seu nome ou apelido"
+              class="w-full px-4 py-2.5 bg-papel border border-bordaSuave rounded-xl text-sm focus:outline-none focus:border-terracota"
+            />
+          </div>
+          <div>
+            <textarea
+              id="comentario-texto"
+              rows="3"
+              required
+              placeholder="Escreva aqui o que ficou ecoando..."
+              class="w-full px-4 py-2.5 bg-papel border border-bordaSuave rounded-xl text-sm focus:outline-none focus:border-terracota"
+            ></textarea>
+          </div>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-terracota text-white text-sm font-medium hover:bg-terracotaHover transition"
+          >
+            Deixar bilhete
+          </button>
+        </form>
+
+        <div id="lista-comentarios" class="space-y-4">
+          <!-- Comentários renderizados via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 3: TELA DE LOGIN DO PAINEL ADMINISTRATIVO                       -->
+    <!-- ===================================================================== -->
+    <section id="view-login" class="hidden fade-in max-w-md mx-auto py-6">
+      <div class="bg-papelCard border border-bordaSuave rounded-3xl p-8 shadow-xs">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-azulSuaveBg text-terracota flex items-center justify-center mx-auto mb-3 border border-[#C7DFEF]">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+          </div>
+          <h2 class="font-display text-2xl font-semibold text-carvao">Escrivaninha Restrita</h2>
+          <p class="text-sm text-cinzaSuave mt-1">Acesse o painel para escrever, editar ou organizar suas publicações.</p>
+        </div>
+
+        <form onsubmit="realizarLogin(event)" class="space-y-4">
+          <div>
+            <label for="login-usuario" class="block text-xs font-medium uppercase tracking-wider text-cinzaSuave mb-1.5">
+              Usuário ou E-mail
+            </label>
+            <input
+              type="text"
+              id="login-usuario"
+              required
+              autocomplete="username"
+              placeholder="admin"
+              class="w-full px-4 py-3 bg-papel border border-bordaSuave rounded-xl text-sm text-carvao focus:outline-none focus:border-terracota transition"
+            />
+          </div>
+
+          <div>
+            <label for="login-senha" class="block text-xs font-medium uppercase tracking-wider text-cinzaSuave mb-1.5">
+              Senha
+            </label>
+            <input
+              type="password"
+              id="login-senha"
+              required
+              autocomplete="current-password"
+              placeholder="••••"
+              class="w-full px-4 py-3 bg-papel border border-bordaSuave rounded-xl text-sm text-carvao focus:outline-none focus:border-terracota transition"
+            />
+          </div>
+
+          <p id="login-erro" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+            Usuário ou senha incorretos. Tente novamente.
+          </p>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl bg-terracota text-white font-medium text-sm hover:bg-terracotaHover transition shadow-xs"
+          >
+            Entrar no Painel
+          </button>
+        </form>
+
+        <!-- Dica discreta das credenciais padrão -->
+        <div class="mt-6 pt-5 border-t border-bordaSuave text-center">
+          <p class="text-xs text-cinzaSuave">
+            Acesso de demonstração: <span class="font-medium text-carvao">admin</span> / senha: <span id="dica-senha-atual" class="font-medium text-carvao">1234</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 4: PAINEL ADMINISTRATIVO (CRIAÇÃO E GERENCIAMENTO)              -->
+    <!-- ===================================================================== -->
+    <section id="view-painel" class="hidden fade-in space-y-8 sm:space-y-10">
+      <!-- Barra Superior do Painel -->
+      <div class="bg-papelCard border border-bordaSuave rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-terracota font-semibold">Área da Autoria</span>
+          <h2 class="font-display text-xl sm:text-2xl text-carvao mt-0.5">Escrivaninha de Publicações</h2>
+        </div>
+
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
+          <button
+            onclick="exportarBackupJSON()"
+            title="Baixar arquivo JSON com todos os textos"
+            class="justify-center px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl bg-azulSuaveBg border border-[#C7DFEF] text-xs font-medium text-carvao hover:border-terracota transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-terracota shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Exportar JSON</span>
+          </button>
+
+          <label
+            title="Restaurar postagens a partir de um arquivo JSON"
+            class="justify-center cursor-pointer px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl bg-papelSecundario border border-bordaSuave text-xs font-medium text-carvao hover:border-terracota transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-terracota shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            <span>Importar JSON</span>
+            <input type="file" accept=".json,application/json" onchange="importarBackupJSON(event)" class="hidden" />
+          </label>
+
+          <button
+            onclick="toggleConfigSenha()"
+            class="justify-center px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl bg-papelSecundario border border-bordaSuave text-xs font-medium text-carvao hover:border-terracota transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-cinzaSuave shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+            </svg>
+            <span>Alterar Senha</span>
+          </button>
+
+          <button
+            onclick="realizarLogout()"
+            class="justify-center px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-800 hover:bg-red-100 transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+            </svg>
+            <span>Sair</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel Retrátil de Alteração de Senha -->
+      <div id="box-alterar-senha" class="hidden bg-papelSecundario border border-bordaSuave rounded-2xl p-6 fade-in">
+        <h3 class="font-display text-lg text-carvao mb-3">Alterar Senha de Acesso</h3>
+        <form onsubmit="salvarNovaSenha(event)" class="flex flex-col sm:flex-row gap-3 items-end">
+          <div class="w-full sm:w-64">
+            <label class="block text-xs text-cinzaSuave mb-1">Nova senha (mínimo 4 caracteres)</label>
+            <input
+              type="password"
+              id="nova-senha-input"
+              minlength="4"
+              required
+              placeholder="Digite a nova senha"
+              class="w-full px-3.5 py-2 bg-papelCard border border-bordaSuave rounded-xl text-sm focus:outline-none focus:border-terracota"
+            />
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-terracota text-white text-sm font-medium hover:bg-terracotaHover transition">
+              Salvar Senha
+            </button>
+            <button type="button" onclick="toggleConfigSenha()" class="px-4 py-2 rounded-xl bg-papelCard border border-bordaSuave text-sm text-cinzaSuave hover:text-carvao">
+              Fechar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Formulário de Criação / Edição de Postagem -->
+      <div class="bg-papelCard border border-bordaSuave rounded-3xl p-4 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-bordaSuave">
+          <h3 id="form-post-titulo-cabecalho" class="font-display text-lg sm:text-2xl text-carvao">
+            Escrever Nova Postagem
+          </h3>
+          <button
+            id="btn-cancelar-edicao"
+            onclick="resetarFormularioPost()"
+            class="hidden text-xs font-medium text-terracota hover:underline"
+          >
+            Cancelar edição e criar novo
+          </button>
+        </div>
+
+        <form id="form-post" class="space-y-5">
+          <input type="hidden" id="post-id-edicao" value="" />
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Título -->
+            <div class="md:col-span-2">
+              <label for="post-titulo" class="block text-xs font-medium uppercase tracking-wider text-cinzaSuave mb-1.5">
+                Título da Postagem <span class="normal-case font-normal">(opcional se enviar foto ou vídeo)</span>
+              </label>
+              <input
+                type="text"
+                id="post-titulo"
+                placeholder="Ex: Sobre os domingos que demoram a passar"
+                class="w-full px-4 py-3 bg-papel border border-bordaSuave rounded-xl font-serifada text-base text-carvao focus:outline-none focus:border-terracota transition"
+              />
+            </div>
+
+            <!-- Categoria -->
+            <div>
+              <label for="post-categoria" class="block text-xs font-medium uppercase tracking-wider text-cinzaSuave mb-1.5">
+                Categoria *
+              </label>
+              <select
+                id="post-categoria"
+                class="w-full px-4 py-3 bg-papel border border-bordaSuave rounded-xl text-sm text-carvao focus:outline-none focus:border-terracota transition"
+              >
+                <option value="Crônicas">Crônicas</option>
+                <option value="Fotografia">Fotografia</option>
+                <option value="Vídeos">Vídeos</option>
+                <option value="Cotidiano">Cotidiano</option>
+                <option value="Memórias">Memórias</option>
+                <option value="Poesia">Poesia</option>
+                <option value="Cartas">Cartas</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Resumo / Subtítulo -->
+          <div>
+            <label for="post-resumo" class="block text-xs font-medium uppercase tracking-wider text-cinzaSuave mb-1.5">
+              Legenda Curta ou Subtítulo <span class="normal-case font-normal">(opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="post-resumo"
+              placeholder="Uma frase breve que acompanha o texto, a foto ou o vídeo..."
+              class="w-full px-4 py-2.5 bg-papel border border-bordaSuave rounded-xl text-sm text-carvao focus:outline-none focus:border-terracota transition"
+            />
+          </div>
+
+          <!-- Bloco de Mídia: Foto e Vídeo -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 p-4 sm:p-5 rounded-2xl bg-papelSecundario/60 border border-bordaSuave">
+            <!-- Coluna Foto -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-medium uppercase tracking-wider text-carvao">
+                  Fotografia / Imagem
+                </label>
+                <button
+                  type="button"
+                  id="btn-remover-foto"
+                  onclick="removerMidiaFoto()"
+                  class="hidden text-xs text-red-700 hover:underline"
+                >
+                  Remover foto
+                </button>
+              </div>
+
+              <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-papelCard border border-dashed border-[#A7CBE4] hover:border-terracota cursor-pointer text-xs font-medium text-carvao transition">
+                <svg class="w-4 h-4 text-terracota" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+                <span>Escolher foto do dispositivo</span>
+                <input type="file" id="input-arquivo-foto" accept="image/*" onchange="processarUploadFoto(event)" class="hidden" />
+              </label>
+
+              <input
+                type="url"
+                id="post-imagem"
+                oninput="atualizarPreviewFotoPorUrl()"
+                placeholder="Ou cole o link (URL) de uma imagem..."
+                class="w-full px-3.5 py-2 bg-papelCard border border-bordaSuave rounded-xl text-xs text-carvao focus:outline-none focus:border-terracota transition"
+              />
+
+              <!-- Pré-visualização da Foto -->
+              <div id="preview-foto-box" class="hidden relative rounded-xl overflow-hidden border border-bordaSuave bg-papelCard">
+                <img id="preview-foto-img" src="" alt="Pré-visualização da foto" class="w-full max-h-44 object-cover" />
+              </div>
+            </div>
+
+            <!-- Coluna Vídeo -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-medium uppercase tracking-wider text-carvao">
+                  Vídeo
+                </label>
+                <button
+                  type="button"
+                  id="btn-remover-video"
+                  onclick="removerMidiaVideo()"
+                  class="hidden text-xs text-red-700 hover:underline"
+                >
+                  Remover vídeo
+                </button>
+              </div>
+
+              <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-papelCard border border-dashed border-[#A7CBE4] hover:border-terracota cursor-pointer text-xs font-medium text-carvao transition">
+                <svg class="w-4 h-4 text-terracota" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+                <span>Escolher vídeo do dispositivo</span>
+                <input type="file" id="input-arquivo-video" accept="video/*" onchange="processarUploadVideo(event)" class="hidden" />
+              </label>
+
+              <input
+                type="url"
+                id="post-video"
+                oninput="atualizarPreviewVideoPorUrl()"
+                placeholder="Ou cole link do YouTube, Vimeo ou .mp4..."
+                class="w-full px-3.5 py-2 bg-papelCard border border-bordaSuave rounded-xl text-xs text-carvao focus:outline-none focus:border-terracota transition"
+              />
+
+              <!-- Pré-visualização do Vídeo -->
+              <div id="preview-video-box" class="hidden rounded-xl overflow-hidden border border-bordaSuave bg-black/90">
+                <div id="preview-video-container" class="w-full"></div>
+                <p id="preview-video-aviso" class="hidden px-3 py-1.5 bg-azulSuaveBg text-[11px] text-carvao"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editor de Conteúdo com Barra de Formatação -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label for="post-conteudo" class="block text-xs font-medium uppercase tracking-wider text-cinzaSuave">
+                Corpo do Texto <span class="normal-case font-normal">(opcional se publicar foto ou vídeo)</span>
+              </label>
+
+              <!-- Barra de Ferramentas de Formatação -->
+              <div class="flex items-center gap-1 bg-papelSecundario p-1 rounded-xl border border-bordaSuave">
+                <button
+                  type="button"
+                  onclick="aplicarFormatacao('negrito')"
+                  title="Negrito"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold text-carvao hover:bg-papelCard transition"
+                >
+                  B
+                </button>
+                <button
+                  type="button"
+                  onclick="aplicarFormatacao('italico')"
+                  title="Itálico"
+                  class="px-2.5 py-1 rounded-lg text-xs italic font-serifada text-carvao hover:bg-papelCard transition"
+                >
+                  I
+                </button>
+                <button
+                  type="button"
+                  onclick="aplicarFormatacao('subtitulo')"
+                  title="Subtítulo"
+                  class="px-2.5 py-1 rounded-lg text-xs font-medium text-carvao hover:bg-papelCard transition"
+                >
+                  Subtítulo
+                </button>
+                <button
+                  type="button"
+                  onclick="aplicarFormatacao('citacao')"
+                  title="Bloco de Citação"
+                  class="px-2.5 py-1 rounded-lg text-xs font-medium text-carvao hover:bg-papelCard transition"
+                >
+                  “Citação”
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              id="post-conteudo"
+              rows="9"
+              placeholder="Escreva aqui sem pressa. Você pode publicar só texto, ou acompanhar suas fotos e vídeos com reflexões..."
+              class="w-full p-4 bg-papel border border-bordaSuave rounded-2xl font-serifada text-base leading-relaxed text-carvao focus:outline-none focus:border-terracota transition"
+            ></textarea>
+            <p class="text-[11px] text-cinzaSuave mt-1.5">
+              Dica: Separe os parágrafos com uma linha em branco. Use os botões acima para destacar trechos em **negrito**, *itálico*, ### subtítulo ou &gt; citação.
+            </p>
+          </div>
+
+          <!-- Botões de Ação: Publicar ou Salvar Rascunho -->
+          <div class="pt-3 grid grid-cols-1 sm:flex sm:flex-wrap items-center justify-end gap-2.5 sm:gap-3 border-t border-bordaSuave">
+            <button
+              type="button"
+              onclick="salvarPostagem('rascunho')"
+              class="w-full sm:w-auto px-5 py-3 rounded-xl bg-papelSecundario border border-bordaSuave text-sm font-medium text-carvao hover:border-carvao transition"
+            >
+              Salvar Rascunho
+            </button>
+            <button
+              type="button"
+              onclick="salvarPostagem('publicado')"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-terracota text-white text-sm font-medium hover:bg-terracotaHover transition shadow-xs"
+            >
+              Publicar Agora
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de Gerenciamento de Todas as Postagens -->
+      <div class="bg-papelCard border border-bordaSuave rounded-3xl p-4 sm:p-8 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+          <div>
+            <h3 class="font-display text-xl text-carvao">Acervo de Textos</h3>
+            <p class="text-xs text-cinzaSuave mt-0.5">Gerencie suas publicações e rascunhos salvos neste navegador.</p>
+          </div>
+          <span id="contador-total-painel" class="text-xs font-medium px-3 py-1 rounded-full bg-papelSecundario text-cinzaSuave self-start sm:self-auto">
+            0 textos
+          </span>
+        </div>
+
+        <div id="lista-posts-painel" class="divide-y divide-bordaSuave">
+          <!-- Lista gerada via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé Editorial -->
+  <footer class="border-t border-bordaSuave bg-papelSecundario/50 mt-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cinzaSuave">
+      <div>
+        <span class="font-display font-semibold text-carvao text-sm">A Vida que Me Atravessa</span>
+        <span class="mx-2">•</span>
+        <span>Um espaço de escrita lenta e afeto.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="navegarPara('publicacoes')" class="hover:text-terracota transition">Leituras</button>
+        <button onclick="navegarPara('painel')" class="hover:text-terracota transition">Área da Autoria</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA JAVASCRIPT (PERSISTÊNCIA, FORMATAÇÃO, AUTH E RENDERIZAÇÃO)       -->
+  <!-- ======================================================================= -->
+  <script>
+    // Chaves do localStorage (v2 inicia limpo, sem postagens pré-carregadas)
+    const STORAGE_POSTS_KEY = 'avqma_posts_v2';
+    const STORAGE_AUTH_KEY = 'avqma_auth_session_v1';
+    const STORAGE_PASS_KEY = 'avqma_admin_password_v1';
+
+    // Estado global da aplicação
+    let posts = [];
+    let categoriaSelecionada = 'Todas';
+    let artigoAbertoId = null;
+
+    // Estado temporário de mídia carregada do dispositivo no editor
+    let fotoDataUrlTemporaria = '';
+    let videoFonteTemporaria = '';
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      carregarDados();
+      atualizarDicaSenha();
+      renderizarCategorias();
+      renderizarPublicacoes();
+      atualizarEstadoPainel();
+    });
+
+    function carregarDados() {
+      try {
+        const salvos = localStorage.getItem(STORAGE_POSTS_KEY);
+        if (salvos) {
+          posts = JSON.parse(salvos);
+        } else {
+          // Inicia completamente vazio até que a pessoa publique algo
+          posts = [];
+        }
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+        posts = [];
+      }
+    }
+
+    function salvarNoStorage() {
+      try {
+        localStorage.setItem(STORAGE_POSTS_KEY, JSON.stringify(posts));
+        return true;
+      } catch (e) {
+        mostrarToast('O arquivo ultrapassou o limite de espaço do navegador. Tente uma foto menor ou um link de vídeo.', 'erro');
+        return false;
+      }
+    }
+
+    function obterSenhaAdmin() {
+      return localStorage.getItem(STORAGE_PASS_KEY) || '1234';
+    }
+
+    function estaAutenticado() {
+      return sessionStorage.getItem(STORAGE_AUTH_KEY) === 'true' || localStorage.getItem(STORAGE_AUTH_KEY) === 'true';
+    }
+
+    function atualizarDicaSenha() {
+      const el = document.getElementById('dica-senha-atual');
+      if (el) el.textContent = obterSenhaAdmin();
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS E VISTAS
+    // =========================================================================
+    function navegarPara(destino) {
+      const vistas = ['view-publicacoes', 'view-artigo', 'view-login', 'view-painel'];
+      vistas.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const btnPub = document.getElementById('tab-btn-publicacoes');
+      const btnPainel = document.getElementById('tab-btn-painel');
+
+      const estiloAtivo = 'justify-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 sm:gap-2 bg-azulSuaveBg text-terracota border border-[#C7DFEF] shadow-2xs';
+      const estiloInativo = 'justify-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 sm:gap-2 text-cinzaSuave hover:text-carvao border border-transparent';
+
+      if (destino === 'publicacoes' || destino === 'artigo') {
+        btnPub.className = estiloAtivo;
+        btnPainel.className = estiloInativo;
+      } else {
+        btnPub.className = estiloInativo;
+        btnPainel.className = estiloAtivo;
+      }
+
+      if (destino === 'publicacoes') {
+        document.getElementById('view-publicacoes').classList.remove('hidden');
+        renderizarCategorias();
+        renderizarPublicacoes();
+      } else if (destino === 'artigo') {
+        document.getElementById('view-artigo').classList.remove('hidden');
+      } else if (destino === 'painel') {
+        if (estaAutenticado()) {
+          document.getElementById('view-painel').classList.remove('hidden');
+          renderizarListaPainel();
+        } else {
+          document.getElementById('view-login').classList.remove('hidden');
+          atualizarDicaSenha();
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function atualizarEstadoPainel() {
+      if (estaAutenticado()) {
+        renderizarListaPainel();
+      }
+    }
+
+    // =========================================================================
+    // AUTENTICAÇÃO (LOGIN, LOGOUT E ALTERAÇÃO DE SENHA)
+    // =========================================================================
+    function realizarLogin(event) {
+      event.preventDefault();
+      const usuario = document.getElementById('login-usuario').value.trim().toLowerCase();
+      const senha = document.getElementById('login-senha').value;
+      const erroEl = document.getElementById('login-erro');
+
+      if ((usuario === 'admin' || usuario === 'admin@suavozpode.com') && senha === obterSenhaAdmin()) {
+        erroEl.classList.add('hidden');
+        sessionStorage.setItem(STORAGE_AUTH_KEY, 'true');
+        document.getElementById('login-senha').value = '';
+        mostrarToast('Bem-vindo(a) à escrivaninha.');
+        navegarPara('painel');
+      } else {
+        erroEl.classList.remove('hidden');
+      }
+    }
+
+    function realizarLogout() {
+      sessionStorage.removeItem(STORAGE_AUTH_KEY);
+      localStorage.removeItem(STORAGE_AUTH_KEY);
+      mostrarToast('Sessão encerrada com segurança.');
+      navegarPara('publicacoes');
+    }
+
+    function toggleConfigSenha() {
+      const box = document.getElementById('box-alterar-senha');
+      box.classList.toggle('hidden');
+    }
+
+    function salvarNovaSenha(event) {
+      event.preventDefault();
+      const novaSenha = document.getElementById('nova-senha-input').value.trim();
+      if (novaSenha.length < 4) {
+        mostrarToast('A senha precisa ter pelo menos 4 caracteres.', 'erro');
+        return;
+      }
+      localStorage.setItem(STORAGE_PASS_KEY, novaSenha);
+      document.getElementById('nova-senha-input').value = '';
+      atualizarDicaSenha();
+      toggleConfigSenha();
+      mostrarToast('Senha de acesso atualizada com sucesso!');
+    }
+
+    // =========================================================================
+    // FORMATAÇÃO DE TEXTO LITERÁRIO & UTILITÁRIOS DE MÍDIA
+    // =========================================================================
+    function calcularTempoLeitura(texto) {
+      const limpo = (texto || '').trim();
+      if (!limpo) return 'Registro visual';
+      const palavras = limpo.split(/\s+/).length;
+      const minutos = Math.max(1, Math.ceil(palavras / 200));
+      return `${minutos} min de leitura`;
+    }
+
+    function formatarDataPorExtenso(isoString) {
+      const data = new Date(isoString);
+      return data.toLocaleDateString('pt-BR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function escaparHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    // Detecta YouTube, Vimeo, Data/Blob URL ou arquivo de vídeo direto e gera HTML seguro
+    function gerarHTMLPlayerVideo(urlVideo, modoCompacto = false) {
+      if (!urlVideo || !urlVideo.trim()) return '';
+      const url = urlVideo.trim();
+      const alturaClasse = modoCompacto ? 'h-48' : 'aspect-video';
+
+      // YouTube (watch?v=, youtu.be/, embed/, shorts/)
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch && ytMatch[1]) {
+        const embedUrl = `https://www.youtube.com/embed/${ytMatch[1]}`;
+        return `
+          <div class="w-full ${alturaClasse} bg-black overflow-hidden">
+            <iframe
+              src="${embedUrl}"
+              title="Vídeo incorporado"
+              class="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        `;
+      }
+
+      // Vimeo
+      const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vimeoMatch && vimeoMatch[1]) {
+        const embedUrl = `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+        return `
+          <div class="w-full ${alturaClasse} bg-black overflow-hidden">
+            <iframe
+              src="${embedUrl}"
+              title="Vídeo Vimeo"
+              class="w-full h-full border-0"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        `;
+      }
+
+      // Vídeo local (data:video, blob:) ou link direto (.mp4, .webm, .ogg)
+      return `
+        <div class="w-full bg-black overflow-hidden">
+          <video
+            src="${escaparHTML(url)}"
+            controls
+            playsinline
+            preload="metadata"
+            class="w-full ${modoCompacto ? 'max-h-56' : 'max-h-[30rem]'} mx-auto"
+          >
+            Seu navegador não suporta a reprodução deste vídeo.
+          </video>
+        </div>
+      `;
+    }
+
+    // Converte marcações leves (**negrito**, *itálico*, ### subtítulo, > citação) em HTML seguro
+    function renderizarCorpoLiterario(textoBruto) {
+      if (!textoBruto || !textoBruto.trim()) return '';
+      const blocos = textoBruto.split(/\n\s*\n/);
+      return blocos
+        .map(bloco => {
+          const limpo = bloco.trim();
+          if (!limpo) return '';
+
+          let seguro = escaparHTML(limpo);
+          seguro = seguro
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+          if (seguro.startsWith('### ')) {
+            return `<h3>${seguro.replace(/^###\s+/, '')}</h3>`;
+          }
+          if (seguro.startsWith('&gt; ')) {
+            return `<blockquote>${seguro.replace(/^&gt;\s+/, '').replace(/\n/g, '<br>')}</blockquote>`;
+          }
+          return `<p>${seguro.replace(/\n/g, '<br>')}</p>`;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // LEITURA PÚBLICA: FILTROS, LISTAGEM E ARTIGO COMPLETO
+    // =========================================================================
+    function renderizarCategorias() {
+      const container = document.getElementById('categorias-filtro');
+      const publicados = posts.filter(p => p.status === 'publicado');
+      if (publicados.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const categoriasUnicas = ['Todas', ...new Set(publicados.map(p => p.categoria))];
+
+      if (!categoriasUnicas.includes(categoriaSelecionada)) {
+        categoriaSelecionada = 'Todas';
+      }
+
+      container.innerHTML = categoriasUnicas
+        .map(cat => {
+          const ativa = cat === categoriaSelecionada;
+          return `
+            <button
+              onclick="selecionarCategoria('${escaparHTML(cat)}')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-medium transition ${
+                ativa
+                  ? 'bg-terracota text-white shadow-2xs'
+                  : 'bg-papelCard border border-bordaSuave text-cinzaSuave hover:border-terracota hover:bg-azulSuaveBg/60 hover:text-carvao'
+              }"
+            >
+              ${escaparHTML(cat)}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selecionarCategoria(cat) {
+      categoriaSelecionada = cat;
+      renderizarCategorias();
+      renderizarPublicacoes();
+    }
+
+    function filtrarPublicacoes() {
+      renderizarPublicacoes();
+    }
+
+    function limparFiltros() {
+      categoriaSelecionada = 'Todas';
+      document.getElementById('input-busca').value = '';
+      renderizarCategorias();
+      renderizarPublicacoes();
+    }
+
+    function renderizarPublicacoes() {
+      const grid = document.getElementById('lista-publicacoes');
+      const estadoVazio = document.getElementById('estado-vazio-publicacoes');
+      const tituloVazio = document.getElementById('estado-vazio-titulo');
+      const subtituloVazio = document.getElementById('estado-vazio-subtitulo');
+      const btnLimpar = document.getElementById('estado-vazio-btn-limpar');
+      const btnCriar = document.getElementById('estado-vazio-btn-criar');
+
+      const termoBusca = (document.getElementById('input-busca')?.value || '').toLowerCase().trim();
+      const todosPublicados = posts.filter(p => p.status === 'publicado');
+
+      const filtrados = todosPublicados
+        .filter(p => categoriaSelecionada === 'Todas' || p.categoria === categoriaSelecionada)
+        .filter(p => {
+          if (!termoBusca) return true;
+          return (
+            (p.titulo || '').toLowerCase().includes(termoBusca) ||
+            (p.resumo || '').toLowerCase().includes(termoBusca) ||
+            (p.conteudo || '').toLowerCase().includes(termoBusca)
+          );
+        })
+        .sort((a, b) => new Date(b.dataCriacao) - new Date(a.dataCriacao));
+
+      if (filtrados.length === 0) {
+        grid.innerHTML = '';
+        estadoVazio.classList.remove('hidden');
+
+        if (todosPublicados.length === 0) {
+          // Blog completamente vazio ainda
+          tituloVazio.textContent = 'Nenhuma publicação por aqui ainda.';
+          subtituloVazio.textContent = 'As páginas estão em branco, esperando os primeiros textos, fotografias ou vídeos que atravessarem seus dias.';
+          btnLimpar.classList.add('hidden');
+          btnCriar.classList.remove('hidden');
+        } else {
+          // Existem posts, mas o filtro/busca não encontrou
+          tituloVazio.textContent = 'Nenhum registro encontrado com esse filtro.';
+          subtituloVazio.textContent = 'Tente buscar por outras palavras ou volte para ver todas as publicações.';
+          btnLimpar.classList.remove('hidden');
+          btnCriar.classList.add('hidden');
+        }
+        return;
+      }
+
+      estadoVazio.classList.add('hidden');
+      grid.innerHTML = filtrados
+        .map(post => {
+          const temImagem = post.imagem && post.imagem.trim() !== '';
+          const temVideo = post.video && post.video.trim() !== '';
+          const tituloExibicao = post.titulo && post.titulo.trim() !== '' ? post.titulo : (temVideo ? 'Registro em vídeo' : 'Registro fotográfico');
+          const resumoExibicao = post.resumo && post.resumo.trim() !== '' ? post.resumo : (post.conteudo || '').slice(0, 140);
+
+          return `
+            <article
+              onclick="abrirArtigo('${post.id}')"
+              class="group cursor-pointer bg-papelCard border border-bordaSuave rounded-3xl overflow-hidden flex flex-col justify-between hover:border-terracota/60 hover:shadow-md transition-all duration-300"
+            >
+              <div>
+                ${
+                  temVideo
+                    ? `<div onclick="event.stopPropagation()" class="bg-black">${gerarHTMLPlayerVideo(post.video, true)}</div>`
+                    : temImagem
+                    ? `<div class="h-56 overflow-hidden bg-papelSecundario">
+                        <img
+                          src="${escaparHTML(post.imagem)}"
+                          alt="${escaparHTML(tituloExibicao)}"
+                          onerror="this.parentElement.style.display='none'"
+                          class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+                        />
+                      </div>`
+                    : ''
+                }
+                <div class="p-6 sm:p-7">
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-cinzaSuave mb-3">
+                    <span class="px-2.5 py-0.5 rounded-full bg-azulSuaveBg text-terracota border border-[#C7DFEF] font-medium">
+                      ${escaparHTML(post.categoria)}
+                    </span>
+                    ${temVideo ? `<span class="px-2 py-0.5 rounded-full bg-papelSecundario text-carvao text-[11px]">Vídeo</span>` : ''}
+                    ${temImagem ? `<span class="px-2 py-0.5 rounded-full bg-papelSecundario text-carvao text-[11px]">Foto</span>` : ''}
+                    <span>•</span>
+                    <span>${calcularTempoLeitura(post.conteudo)}</span>
+                  </div>
+
+                  <h3 class="font-display text-xl sm:text-2xl font-semibold text-carvao group-hover:text-terracota transition-colors leading-snug mb-2.5">
+                    ${escaparHTML(tituloExibicao)}
+                  </h3>
+
+                  ${
+                    resumoExibicao
+                      ? `<p class="font-serifada text-sm text-cinzaSuave leading-relaxed line-clamp-3">
+                          ${escaparHTML(resumoExibicao)}
+                        </p>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <div class="px-6 sm:px-7 pb-6 pt-3 flex items-center justify-between border-t border-bordaSuave/60 text-xs text-cinzaSuave">
+                <span>${formatarDataPorExtenso(post.dataCriacao)}</span>
+                <span class="font-medium text-terracota inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  Abrir publicação
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function abrirArtigo(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+
+      artigoAbertoId = id;
+      const container = document.getElementById('artigo-conteudo');
+      const temImagem = post.imagem && post.imagem.trim() !== '';
+      const temVideo = post.video && post.video.trim() !== '';
+      const tituloExibicao = post.titulo && post.titulo.trim() !== '' ? post.titulo : (temVideo ? 'Registro em vídeo' : 'Registro fotográfico');
+
+      container.innerHTML = `
+        <header class="mb-8 pb-6 border-b border-bordaSuave">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs text-cinzaSuave mb-4">
+            <span class="px-3 py-1 rounded-full bg-azulSuaveBg text-terracota border border-[#C7DFEF] font-medium">
+              ${escaparHTML(post.categoria)}
+            </span>
+            <span>•</span>
+            <span>${formatarDataPorExtenso(post.dataCriacao)}</span>
+            <span>•</span>
+            <span>${calcularTempoLeitura(post.conteudo)}</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-4xl font-semibold text-carvao leading-tight mb-3">
+            ${escaparHTML(tituloExibicao)}
+          </h1>
+
+          ${
+            post.resumo && post.resumo.trim() !== ''
+              ? `<p class="font-serifada italic text-lg text-cinzaSuave leading-relaxed">
+                  ${escaparHTML(post.resumo)}
+                </p>`
+              : ''
+          }
+        </header>
+
+        ${
+          temVideo
+            ? `<figure class="mb-8 rounded-2xl overflow-hidden border border-bordaSuave">
+                ${gerarHTMLPlayerVideo(post.video, false)}
+              </figure>`
+            : ''
+        }
+
+        ${
+          temImagem
+            ? `<figure class="mb-8 rounded-2xl overflow-hidden bg-papelSecundario">
+                <img
+                  src="${escaparHTML(post.imagem)}"
+                  alt="${escaparHTML(tituloExibicao)}"
+                  onerror="this.parentElement.style.display='none'"
+                  class="w-full max-h-[34rem] object-cover"
+                />
+              </figure>`
+            : ''
+        }
+
+        ${
+          post.conteudo && post.conteudo.trim() !== ''
+            ? `<div class="texto-literario">
+                ${renderizarCorpoLiterario(post.conteudo)}
+              </div>`
+            : ''
+        }
+      `;
+
+      document.getElementById('contador-curtidas').textContent = post.curtidas || 0;
+      renderizarComentariosArtigo(post);
+      navegarPara('artigo');
+    }
+
+    function curtirArtigoAtual() {
+      if (!artigoAbertoId) return;
+      const post = posts.find(p => p.id === artigoAbertoId);
+      if (!post) return;
+
+      post.curtidas = (post.curtidas || 0) + 1;
+      salvarNoStorage();
+      document.getElementById('contador-curtidas').textContent = post.curtidas;
+      document.getElementById('icone-coracao').textContent = '♥';
+      mostrarToast('Seu afeto foi registrado nesta página.');
+    }
+
+    function copiarLinkArtigo() {
+      const post = posts.find(p => p.id === artigoAbertoId);
+      if (!post) return;
+      const textoCompartilhar = `"${post.titulo}" — A Vida que Me Atravessa\n${window.location.href}`;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = textoCompartilhar;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      mostrarToast('Título e endereço copiados para compartilhar.');
+    }
+
+    function renderizarComentariosArtigo(post) {
+      const lista = document.getElementById('lista-comentarios');
+      const comentarios = post.comentarios || [];
+
+      if (comentarios.length === 0) {
+        lista.innerHTML = `<p class="text-xs italic text-cinzaSuave">Ainda não há bilhetes por aqui. Seja a primeira pessoa a escrever.</p>`;
+        return;
+      }
+
+      lista.innerHTML = comentarios
+        .map(
+          c => `
+          <div class="p-4 rounded-2xl bg-papel border border-bordaSuave">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-carvao">${escaparHTML(c.autor)}</span>
+              <span class="text-[11px] text-cinzaSuave">${escaparHTML(c.data)}</span>
+            </div>
+            <p class="font-serifada text-sm text-carvao/90 leading-relaxed">${escaparHTML(c.texto)}</p>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function adicionarComentario(event) {
+      event.preventDefault();
+      if (!artigoAbertoId) return;
+      const post = posts.find(p => p.id === artigoAbertoId);
+      if (!post) return;
+
+      const autor = document.getElementById('comentario-autor').value.trim();
+      const texto = document.getElementById('comentario-texto').value.trim();
+      if (!autor || !texto) return;
+
+      if (!post.comentarios) post.comentarios = [];
+      post.comentarios.unshift({
+        autor,
+        texto,
+        data: new Date().toLocaleDateString('pt-BR')
+      });
+
+      salvarNoStorage();
+      document.getElementById('comentario-autor').value = '';
+      document.getElementById('comentario-texto').value = '';
+      renderizarComentariosArtigo(post);
+      mostrarToast('Seu bilhete foi guardado nas margens.');
+    }
+
+    // =========================================================================
+    // PAINEL ADMINISTRATIVO: UPLOAD DE FOTO/VÍDEO, EDITOR, CRUD E BACKUP
+    // =========================================================================
+    function processarUploadFoto(event) {
+      const arquivo = event.target.files[0];
+      if (!arquivo) return;
+
+      const leitor = new FileReader();
+      leitor.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          // Redimensiona suavemente para caber com folga no localStorage mantendo boa nitidez
+          const canvas = document.createElement('canvas');
+          const MAX_LARGURA = 1200;
+          let largura = img.width;
+          let altura = img.height;
+
+          if (largura > MAX_LARGURA) {
+            altura = Math.round((altura * MAX_LARGURA) / largura);
+            largura = MAX_LARGURA;
+          }
+
+          canvas.width = largura;
+          canvas.height = altura;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, largura, altura);
+
+          fotoDataUrlTemporaria = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('post-imagem').value = '';
+          exibirPreviewFoto(fotoDataUrlTemporaria);
+          mostrarToast('Fotografia carregada e pronta para publicar.');
+        };
+        img.src = e.target.result;
+      };
+      leitor.readAsDataURL(arquivo);
+    }
+
+    function atualizarPreviewFotoPorUrl() {
+      const url = document.getElementById('post-imagem').value.trim();
+      if (url) {
+        fotoDataUrlTemporaria = '';
+        exibirPreviewFoto(url);
+      } else if (!fotoDataUrlTemporaria) {
+        removerMidiaFoto();
+      }
+    }
+
+    function exibirPreviewFoto(src) {
+      const box = document.getElementById('preview-foto-box');
+      const img = document.getElementById('preview-foto-img');
+      const btnRemover = document.getElementById('btn-remover-foto');
+      img.src = src;
+      box.classList.remove('hidden');
+      btnRemover.classList.remove('hidden');
+    }
+
+    function removerMidiaFoto() {
+      fotoDataUrlTemporaria = '';
+      document.getElementById('post-imagem').value = '';
+      document.getElementById('input-arquivo-foto').value = '';
+      document.getElementById('preview-foto-box').classList.add('hidden');
+      document.getElementById('preview-foto-img').src = '';
+      document.getElementById('btn-remover-foto').classList.add('hidden');
+    }
+
+    function processarUploadVideo(event) {
+      const arquivo = event.target.files[0];
+      if (!arquivo) return;
+
+      const tamanhoMB = arquivo.size / (1024 * 1024);
+      document.getElementById('post-video').value = '';
+
+      if (tamanhoMB <= 3.5) {
+        // Vídeos curtos (até 3.5 MB) ficam salvos permanentemente no localStorage
+        const leitor = new FileReader();
+        leitor.onload = function (e) {
+          videoFonteTemporaria = e.target.result;
+          exibirPreviewVideo(videoFonteTemporaria, 'Vídeo curto salvo diretamente no navegador.');
+          mostrarToast('Vídeo carregado e pronto para publicar.');
+        };
+        leitor.readAsDataURL(arquivo);
+      } else {
+        // Vídeos maiores usam Blob URL na sessão atual do navegador
+        videoFonteTemporaria = URL.createObjectURL(arquivo);
+        exibirPreviewVideo(
+          videoFonteTemporaria,
+          `Vídeo grande (${tamanhoMB.toFixed(1)} MB): ficará disponível nesta sessão. Para ficar permanente após fechar o navegador, prefira um link do YouTube/Vimeo.`
+        );
+        mostrarToast('Vídeo carregado para esta sessão.');
+      }
+    }
+
+    function atualizarPreviewVideoPorUrl() {
+      const url = document.getElementById('post-video').value.trim();
+      if (url) {
+        videoFonteTemporaria = '';
+        exibirPreviewVideo(url, '');
+      } else if (!videoFonteTemporaria) {
+        removerMidiaVideo();
+      }
+    }
+
+    function exibirPreviewVideo(fonte, mensagemAviso) {
+      const box = document.getElementById('preview-video-box');
+      const container = document.getElementById('preview-video-container');
+      const aviso = document.getElementById('preview-video-aviso');
+      const btnRemover = document.getElementById('btn-remover-video');
+
+      container.innerHTML = gerarHTMLPlayerVideo(fonte, true);
+      box.classList.remove('hidden');
+      btnRemover.classList.remove('hidden');
+
+      if (mensagemAviso) {
+        aviso.textContent = mensagemAviso;
+        aviso.classList.remove('hidden');
+      } else {
+        aviso.classList.add('hidden');
+      }
+    }
+
+    function removerMidiaVideo() {
+      videoFonteTemporaria = '';
+      document.getElementById('post-video').value = '';
+      document.getElementById('input-arquivo-video').value = '';
+      document.getElementById('preview-video-box').classList.add('hidden');
+      document.getElementById('preview-video-container').innerHTML = '';
+      document.getElementById('preview-video-aviso').classList.add('hidden');
+      document.getElementById('btn-remover-video').classList.add('hidden');
+    }
+
+    function aplicarFormatacao(tipo) {
+      const textarea = document.getElementById('post-conteudo');
+      const inicio = textarea.selectionStart;
+      const fim = textarea.selectionEnd;
+      const textoAtual = textarea.value;
+      const selecionado = textoAtual.substring(inicio, fim) || 'texto aqui';
+
+      let substituicao = selecionado;
+      if (tipo === 'negrito') substituicao = `**${selecionado}**`;
+      if (tipo === 'italico') substituicao = `*${selecionado}*`;
+      if (tipo === 'subtitulo') substituicao = `\n### ${selecionado}\n`;
+      if (tipo === 'citacao') substituicao = `\n> ${selecionado}\n`;
+
+      textarea.value = textoAtual.substring(0, inicio) + substituicao + textoAtual.substring(fim);
+      textarea.focus();
+    }
+
+    function salvarPostagem(status) {
+      const idEdicao = document.getElementById('post-id-edicao').value;
+      const titulo = document.getElementById('post-titulo').value.trim();
+      const categoria = document.getElementById('post-categoria').value;
+      const resumo = document.getElementById('post-resumo').value.trim();
+      const imagemFinal = fotoDataUrlTemporaria || document.getElementById('post-imagem').value.trim();
+      const videoFinal = videoFonteTemporaria || document.getElementById('post-video').value.trim();
+      const conteudo = document.getElementById('post-conteudo').value.trim();
+
+      if (!titulo && !conteudo && !imagemFinal && !videoFinal) {
+        mostrarToast('Escreva um texto ou adicione uma foto ou vídeo antes de publicar.', 'erro');
+        return;
+      }
+
+      if (idEdicao) {
+        const index = posts.findIndex(p => p.id === idEdicao);
+        if (index !== -1) {
+          posts[index] = {
+            ...posts[index],
+            titulo,
+            categoria,
+            resumo,
+            imagem: imagemFinal,
+            video: videoFinal,
+            conteudo,
+            status
+          };
+        }
+      } else {
+        const novoPost = {
+          id: 'post-' + Date.now(),
+          titulo,
+          categoria,
+          resumo,
+          imagem: imagemFinal,
+          video: videoFinal,
+          conteudo,
+          status,
+          dataCriacao: new Date().toISOString(),
+          curtidas: 0,
+          comentarios: []
+        };
+        posts.unshift(novoPost);
+      }
+
+      if (!salvarNoStorage()) return;
+
+      mostrarToast(
+        idEdicao
+          ? status === 'publicado'
+            ? 'Publicação atualizada!'
+            : 'Alterações salvas como rascunho.'
+          : status === 'publicado'
+          ? 'Publicado no blog com sucesso!'
+          : 'Rascunho guardado na escrivaninha.'
+      );
+
+      resetarFormularioPost();
+      renderizarListaPainel();
+    }
+
+    function editarPostagem(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+
+      resetarFormularioPost();
+
+      document.getElementById('post-id-edicao').value = post.id;
+      document.getElementById('post-titulo').value = post.titulo || '';
+      document.getElementById('post-categoria').value = post.categoria || 'Crônicas';
+      document.getElementById('post-resumo').value = post.resumo || '';
+      document.getElementById('post-conteudo').value = post.conteudo || '';
+
+      if (post.imagem) {
+        if (post.imagem.startsWith('data:')) {
+          fotoDataUrlTemporaria = post.imagem;
+          exibirPreviewFoto(post.imagem);
+        } else {
+          document.getElementById('post-imagem').value = post.imagem;
+          exibirPreviewFoto(post.imagem);
+        }
+      }
+
+      if (post.video) {
+        if (post.video.startsWith('data:') || post.video.startsWith('blob:')) {
+          videoFonteTemporaria = post.video;
+          exibirPreviewVideo(post.video, 'Vídeo anexado nesta postagem.');
+        } else {
+          document.getElementById('post-video').value = post.video;
+          exibirPreviewVideo(post.video, '');
+        }
+      }
+
+      document.getElementById('form-post-titulo-cabecalho').textContent = 'Editando Postagem';
+      document.getElementById('btn-cancelar-edicao').classList.remove('hidden');
+
+      document.getElementById('form-post').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetarFormularioPost() {
+      document.getElementById('form-post').reset();
+      document.getElementById('post-id-edicao').value = '';
+      removerMidiaFoto();
+      removerMidiaVideo();
+      document.getElementById('form-post-titulo-cabecalho').textContent = 'Escrever Nova Postagem';
+      document.getElementById('btn-cancelar-edicao').classList.add('hidden');
+    }
+
+    function alternarStatusPost(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      post.status = post.status === 'publicado' ? 'rascunho' : 'publicado';
+      salvarNoStorage();
+      renderizarListaPainel();
+      mostrarToast(post.status === 'publicado' ? 'Texto publicado!' : 'Texto movido para rascunhos.');
+    }
+
+    function solicitarExclusaoPost(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+
+      abrirModalConfirmacao(
+        'Excluir postagem',
+        `Deseja realmente apagar "${post.titulo}"? Essa ação não pode ser desfeita.`,
+        () => {
+          posts = posts.filter(p => p.id !== id);
+          salvarNoStorage();
+          if (document.getElementById('post-id-edicao').value === id) {
+            resetarFormularioPost();
+          }
+          renderizarListaPainel();
+          mostrarToast('Postagem excluída.');
+        }
+      );
+    }
+
+    function renderizarListaPainel() {
+      const container = document.getElementById('lista-posts-painel');
+      const contador = document.getElementById('contador-total-painel');
+
+      const ordenados = [...posts].sort((a, b) => new Date(b.dataCriacao) - new Date(a.dataCriacao));
+      contador.textContent = `${ordenados.length} ${ordenados.length === 1 ? 'texto' : 'textos'}`;
+
+      if (ordenados.length === 0) {
+        container.innerHTML = `<p class="py-8 text-center text-sm text-cinzaSuave italic">Nenhuma postagem criada ainda. Use o formulário acima para começar.</p>`;
+        return;
+      }
+
+      container.innerHTML = ordenados
+        .map(post => {
+          const isPublicado = post.status === 'publicado';
+          const temFoto = Boolean(post.imagem && post.imagem.trim());
+          const temVideo = Boolean(post.video && post.video.trim());
+          const tituloLista = post.titulo && post.titulo.trim() ? post.titulo : (temVideo ? 'Registro em vídeo' : 'Registro fotográfico');
+
+          return `
+            <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                    isPublicado
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  }">
+                    ${isPublicado ? 'Publicado' : 'Rascunho'}
+                  </span>
+                  <span class="text-xs text-terracota font-medium">${escaparHTML(post.categoria)}</span>
+                  ${temFoto ? `<span class="px-2 py-0.5 rounded-full bg-azulSuaveBg text-carvao text-[10px]">Foto</span>` : ''}
+                  ${temVideo ? `<span class="px-2 py-0.5 rounded-full bg-azulSuaveBg text-carvao text-[10px]">Vídeo</span>` : ''}
+                  <span class="text-xs text-cinzaSuave">• ${formatarDataPorExtenso(post.dataCriacao)}</span>
+                </div>
+                <h4 class="font-serifada font-medium text-base text-carvao">${escaparHTML(tituloLista)}</h4>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  onclick="alternarStatusPost('${post.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-papelSecundario border border-bordaSuave text-xs font-medium text-carvao hover:border-terracota transition"
+                >
+                  ${isPublicado ? 'Despublicar' : 'Publicar'}
+                </button>
+                <button
+                  onclick="editarPostagem('${post.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-papelSecundario border border-bordaSuave text-xs font-medium text-carvao hover:border-terracota transition"
+                >
+                  Editar
+                </button>
+                <button
+                  onclick="solicitarExclusaoPost('${post.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-800 hover:bg-red-100 transition"
+                >
+                  Excluir
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function exportarBackupJSON() {
+      const dadosStr = JSON.stringify(posts, null, 2);
+      const blob = new Blob([dadosStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `a-vida-que-me-atravessa-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      mostrarToast('Backup JSON baixado com sucesso!');
+    }
+
+    function importarBackupJSON(event) {
+      const arquivo = event.target.files[0];
+      if (!arquivo) return;
+
+      const leitor = new FileReader();
+      leitor.onload = function (e) {
+        try {
+          const dadosImportados = JSON.parse(e.target.result);
+          if (!Array.isArray(dadosImportados)) {
+            throw new Error('Formato inválido');
+          }
+          posts = dadosImportados;
+          salvarNoStorage();
+          renderizarListaPainel();
+          renderizarCategorias();
+          renderizarPublicacoes();
+          mostrarToast('Backup importado com sucesso!');
+        } catch (err) {
+          mostrarToast('Arquivo JSON inválido. Verifique o backup selecionado.', 'erro');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      leitor.readAsText(arquivo);
+    }
+
+    // =========================================================================
+    // COMPONENTES DE INTERFACE: TOAST E MODAL DE CONFIRMAÇÃO
+    // =========================================================================
+    function mostrarToast(mensagem, tipo = 'sucesso') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs font-medium fade-in flex items-center gap-2 ${
+        tipo === 'erro'
+          ? 'bg-red-50 border-red-200 text-red-900'
+          : 'bg-carvao border-carvao text-papel'
+      }`;
+      toast.innerHTML = `<span>${escaparHTML(mensagem)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function abrirModalConfirmacao(titulo, mensagem, onConfirmar) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = titulo;
+      document.getElementById('confirm-message').textContent = mensagem;
+
+      const btnOk = document.getElementById('confirm-ok-btn');
+      const btnCancel = document.getElementById('confirm-cancel-btn');
+
+      const fechar = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      btnCancel.onclick = fechar;
+      btnOk.onclick = () => {
+        fechar();
+        onConfirmar();
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+  </script>
+</body>
+</html>
