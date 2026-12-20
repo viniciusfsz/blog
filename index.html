@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#E8DCC4" id="metaThemeColor" />
   <title>Caderno — Blog</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,10 +21,21 @@
         <span>Caderno</span>
       </a>
 
-      <nav aria-label="Navegação principal">
-        <button class="nav-btn" data-view="feed" aria-current="page">Início</button>
-        <button class="nav-btn" data-view="editor">Novo rascunho</button>
-        <button class="nav-btn" data-view="about">Sobre</button>
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Abrir menu"
+        aria-controls="mainNav"
+        aria-expanded="false"
+      >
+        <span class="menu-icon" aria-hidden="true"></span>
+      </button>
+
+      <nav id="mainNav" aria-label="Navegação principal">
+        <button class="nav-btn" type="button" data-view="feed" aria-current="page">Início</button>
+        <button class="nav-btn" type="button" data-view="editor">Novo rascunho</button>
+        <button class="nav-btn" type="button" data-view="about">Sobre</button>
         <button class="btn btn-ghost" id="themeToggle" type="button" title="Alternar contraste">
           Contraste
         </button>
@@ -32,14 +44,14 @@
   </header>
 
   <main class="container">
-    <!-- VIEW 1: FEED (COMEÇA 100% SEM PUBLICAÇÃO) -->
-    <section id="view-feed" class="panel active" aria-labelledby="feedTitle">
+    <!-- VIEW 1: FEED (COMEÇA SEM PUBLICAÇÃO) -->
+    <section id="view-feed" class="panel panel-feed active" aria-labelledby="feedTitle">
       <div class="hero">
         <span class="eyebrow">Blog editorial · Sem publicações</span>
-        <h1 id="feedTitle">Um espaço limpo à espera da sua primeira escrita.</h1>
+        <h1 id="feedTitle">Um espaço limpo esperando sua primeira escrita.</h1>
         <p>
-          Estrutura separada em HTML, CSS e JavaScript puro, sem artigos iniciais. Pode
-          criar rascunhos locais, filtrar por categoria, exportar ou importar um ficheiro
+          Estrutura separada em HTML, CSS e JavaScript puro, sem posts iniciais. Você pode
+          criar rascunhos locais, filtrar por categoria, exportar ou importar um arquivo
           JSON quando quiser.
         </p>
       </div>
@@ -49,8 +61,8 @@
           <input
             id="searchInput"
             type="search"
-            placeholder="Pesquisar rascunhos ou notas..."
-            aria-label="Pesquisar rascunhos"
+            placeholder="Buscar rascunhos ou notas..."
+            aria-label="Buscar rascunhos"
           />
         </div>
 
@@ -61,18 +73,18 @@
           <button class="chip" data-category="Estudos" type="button">Estudos</button>
         </div>
 
-        <button class="btn btn-primary" id="openEditorBtn" type="button">+ Escrever</button>
+        <button class="btn btn-primary toolbar-cta" id="openEditorBtn" type="button">+ Escrever</button>
       </div>
 
       <div id="postsContainer"></div>
     </section>
 
-    <!-- VIEW 2: EDITOR LOCAL (SEM PUBLICAÇÃO EXTERNA) -->
+    <!-- VIEW 2: EDITOR LOCAL -->
     <section id="view-editor" class="panel" aria-labelledby="editorTitle">
       <span class="eyebrow">Rascunho local</span>
       <h2 id="editorTitle">Criar ou editar entrada</h2>
       <p class="muted-note">
-        Tudo fica guardado apenas no <code>localStorage</code> do seu navegador.
+        Tudo fica salvo apenas no <code>localStorage</code> do seu navegador.
       </p>
 
       <form id="postForm" class="form-grid">
@@ -99,7 +111,7 @@
         </div>
 
         <div class="form-actions">
-          <button class="btn btn-primary" type="submit">Guardar localmente</button>
+          <button class="btn btn-primary" type="submit">Salvar localmente</button>
           <button class="btn" type="button" id="cancelEditBtn">Cancelar</button>
           <button class="btn btn-ghost" type="button" id="exportJsonBtn">Exportar JSON</button>
           <label class="btn btn-ghost file-label">
@@ -115,8 +127,8 @@
       <span class="eyebrow">Identidade visual</span>
       <h2 id="aboutTitle">Sobre este blog</h2>
       <p class="muted-note">
-        Layout minimalista em coluna única com leitura confortável, pesquisa instantânea,
-        filtros por categoria, editor local e cópia de segurança em JSON — a iniciar vazio por defeito.
+        Layout minimalista em coluna única com leitura confortável, busca instantânea,
+        filtros por categoria, editor local e backup em JSON — iniciando vazio por padrão.
       </p>
 
       <div class="palette-preview">
@@ -141,21 +153,21 @@
   </main>
 
   <!-- MODAL DE LEITURA -->
-  <dialog id="readerModal">
+  <dialog id="readerModal" aria-labelledby="modalTitle">
     <div class="modal-head">
-      <div>
+      <div class="modal-meta">
         <span class="tag" id="modalCategory"></span>
         <h2 id="modalTitle" class="modal-title"></h2>
         <small id="modalDate" class="muted-date"></small>
       </div>
-      <button class="btn" id="closeModalBtn" type="button">Fechar</button>
+      <button class="btn modal-close" id="closeModalBtn" type="button">Fechar</button>
     </div>
     <div id="modalBody" class="modal-body"></div>
   </dialog>
 
   <footer>
     <div class="container footer-wrap">
-      <span>Todos os Direitos Reservados 2027 </span>
+      <span>Caderno · HTML, CSS &amp; JS</span>
       <span id="postCountLabel">0 entradas</span>
     </div>
   </footer>

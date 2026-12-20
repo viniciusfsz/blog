@@ -1,7 +1,7 @@
 const STORAGE_KEY = "caderno_blog_entries_v1";
 const THEME_KEY = "caderno_blog_theme_v1";
 
-// Começa SEMPRE vazio (sem publicação nenhuma)
+// Começa sempre vazio (sem publicação nenhuma)
 let posts = loadPosts();
 let activeCategory = "all";
 let searchQuery = "";
@@ -12,6 +12,10 @@ const els = {
     editor: document.getElementById("view-editor"),
     about: document.getElementById("view-about"),
   },
+  header: document.querySelector("header"),
+  mainNav: document.getElementById("mainNav"),
+  menuToggle: document.getElementById("menuToggle"),
+  brandLink: document.querySelector(".brand[data-view]"),
   navButtons: [...document.querySelectorAll(".nav-btn[data-view]")],
   postsContainer: document.getElementById("postsContainer"),
   postCountLabel: document.getElementById("postCountLabel"),
@@ -27,6 +31,7 @@ const els = {
   exportJsonBtn: document.getElementById("exportJsonBtn"),
   importJsonInput: document.getElementById("importJsonInput"),
   themeToggle: document.getElementById("themeToggle"),
+  metaThemeColor: document.getElementById("metaThemeColor"),
   modal: document.getElementById("readerModal"),
   closeModalBtn: document.getElementById("closeModalBtn"),
   modalTitle: document.getElementById("modalTitle"),
@@ -57,6 +62,12 @@ function showToast(message) {
   showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2400);
 }
 
+function setMenuOpen(isOpen) {
+  els.mainNav.classList.toggle("nav-open", isOpen);
+  els.menuToggle.setAttribute("aria-expanded", String(isOpen));
+  els.menuToggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+}
+
 function switchView(viewName) {
   Object.entries(els.views).forEach(([key, el]) => {
     el.classList.toggle("active", key === viewName);
@@ -64,6 +75,7 @@ function switchView(viewName) {
   els.navButtons.forEach((btn) => {
     btn.setAttribute("aria-current", btn.dataset.view === viewName ? "page" : "false");
   });
+  setMenuOpen(false);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -72,7 +84,8 @@ function escapeHtml(str) {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 function formatSimpleMarkdown(text) {
@@ -110,7 +123,7 @@ function render() {
         <span class="empty-badge">Feed vazio</span>
         <h2>Nenhuma publicação por aqui ainda</h2>
         <p>
-          Este blog foi criado sem nenhum artigo. Clique em <strong>Escrever</strong>
+          Este blog foi criado sem nenhum post. Toque em <strong>Escrever</strong>
           para adicionar um rascunho local ou importe um JSON.
         </p>
         <button class="btn btn-primary" type="button" id="emptyWriteBtn">
@@ -129,7 +142,7 @@ function render() {
     els.postsContainer.innerHTML = `
       <div class="empty-state">
         <h2>Nenhum resultado encontrado</h2>
-        <p>Tente outro termo na pesquisa ou volte para a categoria <strong>Todas</strong>.</p>
+        <p>Tente outro termo na busca ou volte para a categoria <strong>Todas</strong>.</p>
       </div>
     `;
     return;
@@ -137,6 +150,7 @@ function render() {
 
   const cards = filtered
     .map((post) => {
+      const safeId = escapeHtml(post.id);
       const excerpt = post.content.replace(/\s+/g, " ").slice(0, 145);
       return `
         <article class="post-card">
@@ -147,9 +161,9 @@ function render() {
           <h3>${escapeHtml(post.title)}</h3>
           <p class="post-excerpt">${escapeHtml(excerpt)}${post.content.length > 145 ? "…" : ""}</p>
           <div class="post-actions">
-            <button class="btn" type="button" data-read="${post.id}">Ler</button>
-            <button class="btn btn-ghost" type="button" data-edit="${post.id}">Editar</button>
-            <button class="btn btn-ghost" type="button" data-delete="${post.id}">Eliminar</button>
+            <button class="btn" type="button" data-read="${safeId}">Ler</button>
+            <button class="btn btn-ghost" type="button" data-edit="${safeId}">Editar</button>
+            <button class="btn btn-ghost" type="button" data-delete="${safeId}">Excluir</button>
           </div>
         </article>
       `;
@@ -166,7 +180,46 @@ function resetEditor() {
   els.postContent.value = "";
 }
 
-// Eventos
+function applyTheme(theme) {
+  if (theme === "olive") {
+    document.documentElement.dataset.theme = "olive";
+    els.metaThemeColor?.setAttribute("content", "#364134");
+  } else {
+    delete document.documentElement.dataset.theme;
+    els.metaThemeColor?.setAttribute("content", "#E8DCC4");
+  }
+}
+
+// Menu mobile
+els.menuToggle.addEventListener("click", () => {
+  const isOpen = els.mainNav.classList.contains("nav-open");
+  setMenuOpen(!isOpen);
+});
+
+document.addEventListener("click", (e) => {
+  if (els.mainNav.classList.contains("nav-open") && !els.header.contains(e.target)) {
+    setMenuOpen(false);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && els.mainNav.classList.contains("nav-open")) {
+    setMenuOpen(false);
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 720 && els.mainNav.classList.contains("nav-open")) {
+    setMenuOpen(false);
+  }
+});
+
+// Navegação
+els.brandLink?.addEventListener("click", (e) => {
+  e.preventDefault();
+  switchView("feed");
+});
+
 els.navButtons.forEach((btn) =>
   btn.addEventListener("click", () => switchView(btn.dataset.view))
 );
@@ -206,7 +259,7 @@ els.postForm.addEventListener("submit", (e) => {
     date:
       existingIndex >= 0
         ? posts[existingIndex].date
-        : new Date().toLocaleDateString("pt-PT"),
+        : new Date().toLocaleDateString("pt-BR"),
   };
 
   if (existingIndex >= 0) {
@@ -214,7 +267,7 @@ els.postForm.addEventListener("submit", (e) => {
     showToast("Rascunho atualizado.");
   } else {
     posts.unshift(entry);
-    showToast("Entrada guardada localmente.");
+    showToast("Entrada salva localmente.");
   }
 
   savePosts();
@@ -224,9 +277,10 @@ els.postForm.addEventListener("submit", (e) => {
 });
 
 els.postsContainer.addEventListener("click", (e) => {
-  const readId = e.target.dataset.read;
-  const editId = e.target.dataset.edit;
-  const deleteId = e.target.dataset.delete;
+  const button = e.target.closest("button");
+  if (!button) return;
+
+  const { read: readId, edit: editId, delete: deleteId } = button.dataset;
 
   if (readId) {
     const post = posts.find((p) => p.id === readId);
@@ -280,25 +334,20 @@ els.importJsonInput.addEventListener("change", async (e) => {
     switchView("feed");
     showToast("Entradas importadas.");
   } catch {
-    showToast("Ficheiro JSON inválido.");
+    showToast("Arquivo JSON inválido.");
   } finally {
     e.target.value = "";
   }
 });
 
 // Tema invertido (Warm Beige <-> Deep Olive)
-const savedTheme = localStorage.getItem(THEME_KEY);
-if (savedTheme === "olive") document.documentElement.dataset.theme = "olive";
+applyTheme(localStorage.getItem(THEME_KEY) || "beige");
 
 els.themeToggle.addEventListener("click", () => {
-  const isOlive = document.documentElement.dataset.theme === "olive";
-  if (isOlive) {
-    delete document.documentElement.dataset.theme;
-    localStorage.setItem(THEME_KEY, "beige");
-  } else {
-    document.documentElement.dataset.theme = "olive";
-    localStorage.setItem(THEME_KEY, "olive");
-  }
+  const next = document.documentElement.dataset.theme === "olive" ? "beige" : "olive";
+  applyTheme(next);
+  localStorage.setItem(THEME_KEY, next);
+  setMenuOpen(false);
 });
 
 render();
