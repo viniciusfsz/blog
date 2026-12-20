@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caderno — Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a class="brand" href="#feed" data-view="feed">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Caderno</span>
+      </a>
+
+      <nav aria-label="Navegação principal">
+        <button class="nav-btn" data-view="feed" aria-current="page">Início</button>
+        <button class="nav-btn" data-view="editor">Novo rascunho</button>
+        <button class="nav-btn" data-view="about">Sobre</button>
+        <button class="btn btn-ghost" id="themeToggle" type="button" title="Alternar contraste">
+          Contraste
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: FEED (COMEÇA 100% SEM PUBLICAÇÃO) -->
+    <section id="view-feed" class="panel active" aria-labelledby="feedTitle">
+      <div class="hero">
+        <span class="eyebrow">Blog editorial · Sem publicações</span>
+        <h1 id="feedTitle">Um espaço limpo à espera da sua primeira escrita.</h1>
+        <p>
+          Estrutura separada em HTML, CSS e JavaScript puro, sem artigos iniciais. Pode
+          criar rascunhos locais, filtrar por categoria, exportar ou importar um ficheiro
+          JSON quando quiser.
+        </p>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Pesquisar rascunhos ou notas..."
+            aria-label="Pesquisar rascunhos"
+          />
+        </div>
+
+        <div class="chips" id="categoryChips" role="group" aria-label="Filtrar por categoria">
+          <button class="chip active" data-category="all" type="button">Todas</button>
+          <button class="chip" data-category="Notas" type="button">Notas</button>
+          <button class="chip" data-category="Projetos" type="button">Projetos</button>
+          <button class="chip" data-category="Estudos" type="button">Estudos</button>
+        </div>
+
+        <button class="btn btn-primary" id="openEditorBtn" type="button">+ Escrever</button>
+      </div>
+
+      <div id="postsContainer"></div>
+    </section>
+
+    <!-- VIEW 2: EDITOR LOCAL (SEM PUBLICAÇÃO EXTERNA) -->
+    <section id="view-editor" class="panel" aria-labelledby="editorTitle">
+      <span class="eyebrow">Rascunho local</span>
+      <h2 id="editorTitle">Criar ou editar entrada</h2>
+      <p class="muted-note">
+        Tudo fica guardado apenas no <code>localStorage</code> do seu navegador.
+      </p>
+
+      <form id="postForm" class="form-grid">
+        <input type="hidden" id="postId" />
+
+        <div class="form-row">
+          <div>
+            <label for="postTitle">Título</label>
+            <input id="postTitle" type="text" required placeholder="Ex.: Primeiras impressões" />
+          </div>
+          <div>
+            <label for="postCategory">Categoria</label>
+            <select id="postCategory">
+              <option value="Notas">Notas</option>
+              <option value="Projetos">Projetos</option>
+              <option value="Estudos">Estudos</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="postContent">Conteúdo (suporta Markdown simples: # título, **negrito**, *itálico*)</label>
+          <textarea id="postContent" required placeholder="Escreva aqui..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Guardar localmente</button>
+          <button class="btn" type="button" id="cancelEditBtn">Cancelar</button>
+          <button class="btn btn-ghost" type="button" id="exportJsonBtn">Exportar JSON</button>
+          <label class="btn btn-ghost file-label">
+            Importar JSON
+            <input id="importJsonInput" type="file" accept="application/json" hidden />
+          </label>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 3: SOBRE E PALETA -->
+    <section id="view-about" class="panel" aria-labelledby="aboutTitle">
+      <span class="eyebrow">Identidade visual</span>
+      <h2 id="aboutTitle">Sobre este blog</h2>
+      <p class="muted-note">
+        Layout minimalista em coluna única com leitura confortável, pesquisa instantânea,
+        filtros por categoria, editor local e cópia de segurança em JSON — a iniciar vazio por defeito.
+      </p>
+
+      <div class="palette-preview">
+        <div class="swatch swatch-beige">
+          <strong>Warm Beige</strong>
+          <span>#E8DCC4</span>
+        </div>
+        <div class="swatch swatch-olive">
+          <strong>Deep Olive</strong>
+          <span>#4E5C4B</span>
+        </div>
+        <div class="swatch swatch-terracotta">
+          <strong>Terracotta Clay</strong>
+          <span>#C57B57</span>
+        </div>
+        <div class="swatch swatch-sage">
+          <strong>Soft Sage Green</strong>
+          <span>#A8BFA1</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE LEITURA -->
+  <dialog id="readerModal">
+    <div class="modal-head">
+      <div>
+        <span class="tag" id="modalCategory"></span>
+        <h2 id="modalTitle" class="modal-title"></h2>
+        <small id="modalDate" class="muted-date"></small>
+      </div>
+      <button class="btn" id="closeModalBtn" type="button">Fechar</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </dialog>
+
+  <footer>
+    <div class="container footer-wrap">
+      <span>Todos os Direitos Reservados 2027 </span>
+      <span id="postCountLabel">0 entradas</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
