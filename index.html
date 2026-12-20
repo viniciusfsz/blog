@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#E8DCC4" id="metaThemeColor" />
-  <title>Caderno — Blog</title>
+  <meta name="theme-color" content="#eae8e1" id="metaThemeColor" />
+  <title>Espaço Erenice Barros</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -18,7 +18,7 @@
     <div class="container nav-wrap">
       <a class="brand" href="#feed" data-view="feed">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span>Caderno</span>
+        <span>Espaço Erenice Barros</span>
       </a>
 
       <button
@@ -36,6 +36,7 @@
         <button class="nav-btn" type="button" data-view="feed" aria-current="page">Início</button>
         <button class="nav-btn" type="button" data-view="editor">Novo rascunho</button>
         <button class="nav-btn" type="button" data-view="about">Sobre</button>
+        <button class="btn btn-ghost" id="authNavBtn" type="button">Entrar</button>
         <button class="btn btn-ghost" id="themeToggle" type="button" title="Alternar contraste">
           Contraste
         </button>
@@ -47,12 +48,11 @@
     <!-- VIEW 1: FEED (COMEÇA SEM PUBLICAÇÃO) -->
     <section id="view-feed" class="panel panel-feed active" aria-labelledby="feedTitle">
       <div class="hero">
-        <span class="eyebrow">Blog editorial · Sem publicações</span>
+        <span class="eyebrow">Sem publicações</span>
         <h1 id="feedTitle">Um espaço limpo esperando sua primeira escrita.</h1>
         <p>
-          Estrutura separada em HTML, CSS e JavaScript puro, sem posts iniciais. Você pode
-          criar rascunhos locais, filtrar por categoria, exportar ou importar um arquivo
-          JSON quando quiser.
+          Nenhuma publicação por aqui ainda. Para criar, editar ou excluir entradas com foto e
+          vídeo, faça login com a conta de administrador.
         </p>
       </div>
 
@@ -79,15 +79,26 @@
       <div id="postsContainer"></div>
     </section>
 
-    <!-- VIEW 2: EDITOR LOCAL -->
+    <!-- VIEW 2: EDITOR LOCAL (PROTEGIDO POR LOGIN) -->
     <section id="view-editor" class="panel" aria-labelledby="editorTitle">
-      <span class="eyebrow">Rascunho local</span>
+      <span class="eyebrow">Área do administrador</span>
       <h2 id="editorTitle">Criar ou editar entrada</h2>
       <p class="muted-note">
-        Tudo fica salvo apenas no <code>localStorage</code> do seu navegador.
+        As entradas ficam salvas neste navegador (arquivos muito pesados podem não caber no armazenamento local).
       </p>
 
-      <form id="postForm" class="form-grid">
+      <div id="editorLockedBox" class="empty-state">
+        <span class="empty-badge">Acesso restrito</span>
+        <h2>Faça login para postar</h2>
+        <p>
+          Apenas a conta autenticada pode criar, editar ou excluir publicações neste espaço.
+        </p>
+        <button class="btn btn-primary" type="button" id="unlockEditorBtn">
+          Fazer login
+        </button>
+      </div>
+
+      <form id="postForm" class="form-grid" hidden>
         <input type="hidden" id="postId" />
 
         <div class="form-row">
@@ -105,19 +116,36 @@
           </div>
         </div>
 
+        <div class="form-row">
+          <div>
+            <label for="photoInput">Foto (arquivo)</label>
+            <input id="photoInput" type="file" accept="image/*" />
+          </div>
+          <div>
+            <label for="videoInput">Vídeo (arquivo)</label>
+            <input id="videoInput" type="file" accept="video/*" />
+          </div>
+        </div>
+
+        <div id="mediaPreviewBox" class="media-preview-box" hidden>
+          <div id="photoPreviewWrap" class="media-slot" hidden>
+            <img id="photoPreview" alt="Prévia da foto" />
+            <button class="btn btn-ghost" type="button" id="removePhotoBtn">Remover foto</button>
+          </div>
+          <div id="videoPreviewWrap" class="media-slot" hidden>
+            <video id="videoPreview" controls playsinline preload="metadata"></video>
+            <button class="btn btn-ghost" type="button" id="removeVideoBtn">Remover vídeo</button>
+          </div>
+        </div>
+
         <div>
-          <label for="postContent">Conteúdo (suporta Markdown simples: # título, **negrito**, *itálico*)</label>
+          <label for="postContent">Conteúdo (suporta # título, **negrito**, *itálico*)</label>
           <textarea id="postContent" required placeholder="Escreva aqui..."></textarea>
         </div>
 
         <div class="form-actions">
           <button class="btn btn-primary" type="submit">Salvar localmente</button>
           <button class="btn" type="button" id="cancelEditBtn">Cancelar</button>
-          <button class="btn btn-ghost" type="button" id="exportJsonBtn">Exportar JSON</button>
-          <label class="btn btn-ghost file-label">
-            Importar JSON
-            <input id="importJsonInput" type="file" accept="application/json" hidden />
-          </label>
         </div>
       </form>
     </section>
@@ -125,32 +153,54 @@
     <!-- VIEW 3: SOBRE E PALETA -->
     <section id="view-about" class="panel" aria-labelledby="aboutTitle">
       <span class="eyebrow">Identidade visual</span>
-      <h2 id="aboutTitle">Sobre este blog</h2>
+      <h2 id="aboutTitle">Sobre o Espaço Erenice Barros</h2>
       <p class="muted-note">
-        Layout minimalista em coluna única com leitura confortável, busca instantânea,
-        filtros por categoria, editor local e backup em JSON — iniciando vazio por padrão.
+        Espaço editorial em coluna única com busca instantânea, filtros por categoria, login
+        para postar e suporte a foto e vídeo — iniciando vazio por padrão.
       </p>
 
       <div class="palette-preview">
-        <div class="swatch swatch-beige">
-          <strong>Warm Beige</strong>
-          <span>#E8DCC4</span>
+        <div class="swatch swatch-gold">
+          <strong>Ochre Gold</strong>
+          <span>#b3996a</span>
         </div>
-        <div class="swatch swatch-olive">
-          <strong>Deep Olive</strong>
-          <span>#4E5C4B</span>
+        <div class="swatch swatch-cream">
+          <strong>Warm Cream</strong>
+          <span>#eae8e1</span>
         </div>
-        <div class="swatch swatch-terracotta">
-          <strong>Terracotta Clay</strong>
-          <span>#C57B57</span>
-        </div>
-        <div class="swatch swatch-sage">
-          <strong>Soft Sage Green</strong>
-          <span>#A8BFA1</span>
+        <div class="swatch swatch-forest">
+          <strong>Deep Moss</strong>
+          <span>#496053</span>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- MODAL DE LOGIN -->
+  <dialog id="loginModal" aria-labelledby="loginModalTitle">
+    <div class="modal-head">
+      <div class="modal-meta">
+        <span class="tag">Conta</span>
+        <h2 id="loginModalTitle" class="modal-title">Entrar para postar</h2>
+      </div>
+      <button class="btn modal-close" id="closeLoginModalBtn" type="button">Fechar</button>
+    </div>
+
+    <form id="loginForm" class="form-grid">
+      <div>
+        <label for="loginUser">Login</label>
+        <input id="loginUser" type="text" autocomplete="username" required placeholder="admin" />
+      </div>
+      <div>
+        <label for="loginPassword">Senha</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••" />
+      </div>
+      <p id="loginError" class="error-text" role="alert" hidden>Login ou senha inválidos.</p>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Entrar</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- MODAL DE LEITURA -->
   <dialog id="readerModal" aria-labelledby="modalTitle">
@@ -162,12 +212,14 @@
       </div>
       <button class="btn modal-close" id="closeModalBtn" type="button">Fechar</button>
     </div>
+    <div id="modalMedia" class="modal-media" hidden></div>
     <div id="modalBody" class="modal-body"></div>
   </dialog>
 
   <footer>
     <div class="container footer-wrap">
-      <span>Caderno · HTML, CSS &amp; JS</span>
+      <span>Espaço Erenice Barros</span>
+      <span id="sessionStatus">Visitante</span>
       <span id="postCountLabel">0 entradas</span>
     </div>
   </footer>

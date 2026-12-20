@@ -1,10 +1,17 @@
 const STORAGE_KEY = "caderno_blog_entries_v1";
 const THEME_KEY = "caderno_blog_theme_v1";
+const AUTH_KEY = "caderno_blog_auth_v1";
+
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "1234";
 
 // Começa sempre vazio (sem publicação nenhuma)
 let posts = loadPosts();
 let activeCategory = "all";
 let searchQuery = "";
+let pendingEditorAction = null;
+let draftPhoto = null;
+let draftVideo = null;
 
 const els = {
   views: {
@@ -17,29 +24,51 @@ const els = {
   menuToggle: document.getElementById("menuToggle"),
   brandLink: document.querySelector(".brand[data-view]"),
   navButtons: [...document.querySelectorAll(".nav-btn[data-view]")],
+  authNavBtn: document.getElementById("authNavBtn"),
+  sessionStatus: document.getElementById("sessionStatus"),
   postsContainer: document.getElementById("postsContainer"),
   postCountLabel: document.getElementById("postCountLabel"),
   searchInput: document.getElementById("searchInput"),
   categoryChips: [...document.querySelectorAll("#categoryChips .chip")],
   openEditorBtn: document.getElementById("openEditorBtn"),
+  editorLockedBox: document.getElementById("editorLockedBox"),
+  unlockEditorBtn: document.getElementById("unlockEditorBtn"),
   cancelEditBtn: document.getElementById("cancelEditBtn"),
   postForm: document.getElementById("postForm"),
   postId: document.getElementById("postId"),
   postTitle: document.getElementById("postTitle"),
   postCategory: document.getElementById("postCategory"),
+  photoInput: document.getElementById("photoInput"),
+  videoInput: document.getElementById("videoInput"),
+  mediaPreviewBox: document.getElementById("mediaPreviewBox"),
+  photoPreviewWrap: document.getElementById("photoPreviewWrap"),
+  photoPreview: document.getElementById("photoPreview"),
+  removePhotoBtn: document.getElementById("removePhotoBtn"),
+  videoPreviewWrap: document.getElementById("videoPreviewWrap"),
+  videoPreview: document.getElementById("videoPreview"),
+  removeVideoBtn: document.getElementById("removeVideoBtn"),
   postContent: document.getElementById("postContent"),
-  exportJsonBtn: document.getElementById("exportJsonBtn"),
-  importJsonInput: document.getElementById("importJsonInput"),
   themeToggle: document.getElementById("themeToggle"),
   metaThemeColor: document.getElementById("metaThemeColor"),
+  loginModal: document.getElementById("loginModal"),
+  loginForm: document.getElementById("loginForm"),
+  loginUser: document.getElementById("loginUser"),
+  loginPassword: document.getElementById("loginPassword"),
+  loginError: document.getElementById("loginError"),
+  closeLoginModalBtn: document.getElementById("closeLoginModalBtn"),
   modal: document.getElementById("readerModal"),
   closeModalBtn: document.getElementById("closeModalBtn"),
   modalTitle: document.getElementById("modalTitle"),
   modalCategory: document.getElementById("modalCategory"),
   modalDate: document.getElementById("modalDate"),
+  modalMedia: document.getElementById("modalMedia"),
   modalBody: document.getElementById("modalBody"),
   toast: document.getElementById("toast"),
 };
+
+function isAuthenticated() {
+  return sessionStorage.getItem(AUTH_KEY) === "true";
+}
 
 function loadPosts() {
   try {
@@ -52,20 +81,42 @@ function loadPosts() {
 }
 
 function savePosts() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function showToast(message) {
   els.toast.textContent = message;
   els.toast.classList.add("show");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2400);
+  showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2600);
 }
 
 function setMenuOpen(isOpen) {
   els.mainNav.classList.toggle("nav-open", isOpen);
   els.menuToggle.setAttribute("aria-expanded", String(isOpen));
   els.menuToggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+}
+
+function syncAuthUI() {
+  const authed = isAuthenticated();
+  els.authNavBtn.textContent = authed ? "Sair (admin)" : "Entrar";
+  els.sessionStatus.textContent = authed ? "Logado como admin" : "Visitante";
+  els.openEditorBtn.textContent = authed ? "+ Escrever" : "Entrar para postar";
+  els.editorLockedBox.hidden = authed;
+  els.postForm.hidden = !authed;
+}
+
+function openLoginModal(onSuccess = null) {
+  pendingEditorAction = onSuccess;
+  els.loginError.hidden = true;
+  els.loginForm.reset();
+  els.loginModal.showModal();
+  els.loginUser.focus();
 }
 
 function switchView(viewName) {
@@ -75,6 +126,7 @@ function switchView(viewName) {
   els.navButtons.forEach((btn) => {
     btn.setAttribute("aria-current", btn.dataset.view === viewName ? "page" : "false");
   });
+  syncAuthUI();
   setMenuOpen(false);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -97,6 +149,36 @@ function formatSimpleMarkdown(text) {
     .replace(/\*(.+?)\*/g, "<em>$1</em>");
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Falha ao ler arquivo"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderMediaPreviews() {
+  const hasPhoto = Boolean(draftPhoto);
+  const hasVideo = Boolean(draftVideo);
+
+  els.mediaPreviewBox.hidden = !hasPhoto && !hasVideo;
+  els.photoPreviewWrap.hidden = !hasPhoto;
+  els.videoPreviewWrap.hidden = !hasVideo;
+
+  if (hasPhoto) {
+    els.photoPreview.src = draftPhoto;
+  } else {
+    els.photoPreview.removeAttribute("src");
+  }
+
+  if (hasVideo) {
+    els.videoPreview.src = draftVideo;
+  } else {
+    els.videoPreview.removeAttribute("src");
+  }
+}
+
 function getFilteredPosts() {
   return posts.filter((post) => {
     const matchCat = activeCategory === "all" || post.category === activeCategory;
@@ -110,8 +192,22 @@ function getFilteredPosts() {
   });
 }
 
+function buildMediaHtml(post, interactiveVideo = false) {
+  const parts = [];
+  if (post.photo) {
+    parts.push(`<img src="${post.photo}" alt="${escapeHtml(post.title)}" loading="lazy" />`);
+  }
+  if (post.video) {
+    const attrs = interactiveVideo ? "controls playsinline preload='metadata'" : "playsinline preload='metadata'";
+    parts.push(`<video src="${post.video}" ${attrs}></video>`);
+  }
+  return parts.join("");
+}
+
 function render() {
   const filtered = getFilteredPosts();
+  const authed = isAuthenticated();
+
   els.postCountLabel.textContent =
     posts.length === 0
       ? "0 entradas"
@@ -123,15 +219,25 @@ function render() {
         <span class="empty-badge">Feed vazio</span>
         <h2>Nenhuma publicação por aqui ainda</h2>
         <p>
-          Este blog foi criado sem nenhum post. Toque em <strong>Escrever</strong>
-          para adicionar um rascunho local ou importe um JSON.
+          Este blog foi criado sem nenhum post. ${
+            authed
+              ? "Toque em <strong>Escrever</strong> para adicionar um rascunho com foto ou vídeo."
+              : "Faça login com <strong>admin</strong> para publicar."
+          }
         </p>
         <button class="btn btn-primary" type="button" id="emptyWriteBtn">
-          Criar primeira entrada
+          ${authed ? "Criar primeira entrada" : "Entrar para postar"}
         </button>
       </div>
     `;
     document.getElementById("emptyWriteBtn")?.addEventListener("click", () => {
+      if (!isAuthenticated()) {
+        openLoginModal(() => {
+          resetEditor();
+          switchView("editor");
+        });
+        return;
+      }
       resetEditor();
       switchView("editor");
     });
@@ -152,18 +258,25 @@ function render() {
     .map((post) => {
       const safeId = escapeHtml(post.id);
       const excerpt = post.content.replace(/\s+/g, " ").slice(0, 145);
+      const mediaHtml = buildMediaHtml(post, false);
+      const adminButtons = authed
+        ? `
+            <button class="btn btn-ghost" type="button" data-edit="${safeId}">Editar</button>
+            <button class="btn btn-ghost" type="button" data-delete="${safeId}">Excluir</button>
+          `
+        : "";
       return `
         <article class="post-card">
           <div class="post-meta">
             <span class="tag">${escapeHtml(post.category)}</span>
             <time>${escapeHtml(post.date)}</time>
           </div>
+          ${mediaHtml ? `<div class="post-media">${mediaHtml}</div>` : ""}
           <h3>${escapeHtml(post.title)}</h3>
           <p class="post-excerpt">${escapeHtml(excerpt)}${post.content.length > 145 ? "…" : ""}</p>
           <div class="post-actions">
             <button class="btn" type="button" data-read="${safeId}">Ler</button>
-            <button class="btn btn-ghost" type="button" data-edit="${safeId}">Editar</button>
-            <button class="btn btn-ghost" type="button" data-delete="${safeId}">Excluir</button>
+            ${adminButtons}
           </div>
         </article>
       `;
@@ -177,23 +290,118 @@ function resetEditor() {
   els.postId.value = "";
   els.postTitle.value = "";
   els.postCategory.value = "Notas";
+  els.photoInput.value = "";
+  els.videoInput.value = "";
   els.postContent.value = "";
+  draftPhoto = null;
+  draftVideo = null;
+  renderMediaPreviews();
 }
 
 function applyTheme(theme) {
-  if (theme === "olive") {
-    document.documentElement.dataset.theme = "olive";
-    els.metaThemeColor?.setAttribute("content", "#364134");
+  if (theme === "moss") {
+    document.documentElement.dataset.theme = "moss";
+    els.metaThemeColor?.setAttribute("content", "#496053");
   } else {
     delete document.documentElement.dataset.theme;
-    els.metaThemeColor?.setAttribute("content", "#E8DCC4");
+    els.metaThemeColor?.setAttribute("content", "#eae8e1");
   }
 }
 
+// Mídia no editor
+els.photoInput.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    draftPhoto = await readFileAsDataUrl(file);
+    renderMediaPreviews();
+    showToast("Foto adicionada ao rascunho.");
+  } catch {
+    showToast("Não foi possível carregar a foto.");
+  }
+});
+
+els.videoInput.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    draftVideo = await readFileAsDataUrl(file);
+    renderMediaPreviews();
+    showToast("Vídeo adicionado ao rascunho.");
+  } catch {
+    showToast("Não foi possível carregar o vídeo.");
+  }
+});
+
+els.removePhotoBtn.addEventListener("click", () => {
+  draftPhoto = null;
+  els.photoInput.value = "";
+  renderMediaPreviews();
+});
+
+els.removeVideoBtn.addEventListener("click", () => {
+  draftVideo = null;
+  els.videoInput.value = "";
+  els.videoPreview.pause();
+  renderMediaPreviews();
+});
+
+// Autenticação
+els.authNavBtn.addEventListener("click", () => {
+  if (isAuthenticated()) {
+    sessionStorage.removeItem(AUTH_KEY);
+    if (els.views.editor.classList.contains("active")) {
+      switchView("feed");
+    } else {
+      syncAuthUI();
+      render();
+    }
+    setMenuOpen(false);
+    showToast("Sessão encerrada.");
+    return;
+  }
+  setMenuOpen(false);
+  openLoginModal();
+});
+
+els.unlockEditorBtn.addEventListener("click", () => {
+  openLoginModal(() => syncAuthUI());
+});
+
+els.closeLoginModalBtn.addEventListener("click", () => {
+  pendingEditorAction = null;
+  els.loginModal.close();
+});
+
+els.loginModal.addEventListener("click", (e) => {
+  if (e.target === els.loginModal) {
+    pendingEditorAction = null;
+    els.loginModal.close();
+  }
+});
+
+els.loginForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const user = els.loginUser.value.trim();
+  const pass = els.loginPassword.value;
+
+  if (user === ADMIN_USER && pass === ADMIN_PASS) {
+    sessionStorage.setItem(AUTH_KEY, "true");
+    els.loginModal.close();
+    syncAuthUI();
+    render();
+    showToast("Login realizado como admin.");
+    const nextAction = pendingEditorAction;
+    pendingEditorAction = null;
+    nextAction?.();
+  } else {
+    els.loginError.hidden = false;
+  }
+});
+
 // Menu mobile
 els.menuToggle.addEventListener("click", () => {
-  const isOpen = els.mainNav.classList.contains("nav-open");
-  setMenuOpen(!isOpen);
+  setMenuOpen(!els.mainNav.classList.contains("nav-open"));
 });
 
 document.addEventListener("click", (e) => {
@@ -225,6 +433,13 @@ els.navButtons.forEach((btn) =>
 );
 
 els.openEditorBtn.addEventListener("click", () => {
+  if (!isAuthenticated()) {
+    openLoginModal(() => {
+      resetEditor();
+      switchView("editor");
+    });
+    return;
+  }
   resetEditor();
   switchView("editor");
 });
@@ -249,12 +464,20 @@ els.categoryChips.forEach((chip) => {
 
 els.postForm.addEventListener("submit", (e) => {
   e.preventDefault();
+  if (!isAuthenticated()) {
+    openLoginModal();
+    return;
+  }
+
+  const previousPosts = [...posts];
   const id = els.postId.value || crypto.randomUUID();
   const existingIndex = posts.findIndex((p) => p.id === id);
   const entry = {
     id,
     title: els.postTitle.value.trim(),
     category: els.postCategory.value,
+    photo: draftPhoto || null,
+    video: draftVideo || null,
     content: els.postContent.value.trim(),
     date:
       existingIndex >= 0
@@ -264,13 +487,17 @@ els.postForm.addEventListener("submit", (e) => {
 
   if (existingIndex >= 0) {
     posts[existingIndex] = entry;
-    showToast("Rascunho atualizado.");
   } else {
     posts.unshift(entry);
-    showToast("Entrada salva localmente.");
   }
 
-  savePosts();
+  if (!savePosts()) {
+    posts = previousPosts;
+    showToast("Arquivo grande demais para o armazenamento local.");
+    return;
+  }
+
+  showToast(existingIndex >= 0 ? "Rascunho atualizado." : "Entrada salva localmente.");
   resetEditor();
   render();
   switchView("feed");
@@ -285,20 +512,36 @@ els.postsContainer.addEventListener("click", (e) => {
   if (readId) {
     const post = posts.find((p) => p.id === readId);
     if (!post) return;
+    const mediaHtml = buildMediaHtml(post, true);
     els.modalCategory.textContent = post.category;
     els.modalTitle.textContent = post.title;
     els.modalDate.textContent = post.date;
+    els.modalMedia.hidden = !mediaHtml;
+    els.modalMedia.innerHTML = mediaHtml;
     els.modalBody.innerHTML = formatSimpleMarkdown(post.content);
     els.modal.showModal();
   } else if (editId) {
+    if (!isAuthenticated()) {
+      openLoginModal();
+      return;
+    }
     const post = posts.find((p) => p.id === editId);
     if (!post) return;
     els.postId.value = post.id;
     els.postTitle.value = post.title;
     els.postCategory.value = post.category;
     els.postContent.value = post.content;
+    draftPhoto = post.photo || null;
+    draftVideo = post.video || null;
+    els.photoInput.value = "";
+    els.videoInput.value = "";
+    renderMediaPreviews();
     switchView("editor");
   } else if (deleteId) {
+    if (!isAuthenticated()) {
+      openLoginModal();
+      return;
+    }
     posts = posts.filter((p) => p.id !== deleteId);
     savePosts();
     render();
@@ -306,48 +549,27 @@ els.postsContainer.addEventListener("click", (e) => {
   }
 });
 
-els.closeModalBtn.addEventListener("click", () => els.modal.close());
+els.closeModalBtn.addEventListener("click", () => {
+  els.modal.querySelectorAll("video").forEach((v) => v.pause());
+  els.modal.close();
+});
+
 els.modal.addEventListener("click", (e) => {
-  if (e.target === els.modal) els.modal.close();
-});
-
-els.exportJsonBtn.addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(posts, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "caderno-entradas.json";
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("JSON exportado.");
-});
-
-els.importJsonInput.addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (!Array.isArray(data)) throw new Error("Formato inválido");
-    posts = data;
-    savePosts();
-    render();
-    switchView("feed");
-    showToast("Entradas importadas.");
-  } catch {
-    showToast("Arquivo JSON inválido.");
-  } finally {
-    e.target.value = "";
+  if (e.target === els.modal) {
+    els.modal.querySelectorAll("video").forEach((v) => v.pause());
+    els.modal.close();
   }
 });
 
-// Tema invertido (Warm Beige <-> Deep Olive)
-applyTheme(localStorage.getItem(THEME_KEY) || "beige");
+// Tema invertido (Cream <-> Moss)
+applyTheme(localStorage.getItem(THEME_KEY) || "cream");
 
 els.themeToggle.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "olive" ? "beige" : "olive";
+  const next = document.documentElement.dataset.theme === "moss" ? "cream" : "moss";
   applyTheme(next);
   localStorage.setItem(THEME_KEY, next);
   setMenuOpen(false);
 });
 
+syncAuthUI();
 render();
